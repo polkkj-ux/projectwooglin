@@ -293,13 +293,15 @@ async function openJob(id,name){
 }
 
 /* ---------- review ---------- */
+// Same page position as a different line item (lib/statements.js reviewItems): a warning, not a block.
+const spotWarn=it=>it.same_spot?.length?h('span',{class:'why bad'},`Cited at the same spot as ${it.same_spot.map(o=>o.label.toLowerCase()).join(', ')} on page ${it.page}. Check that this value was read from the right line.`):null;
 function sourceCell(it){
- if(it.citation_kind==='text')return h('div',{class:'src'},icon('quote',16,'q'),h('span',null,h('span',{class:'vh'},'Quoted citation: '),h('span',{class:'quote'},`“${it.matching_text}”`)));
+ if(it.citation_kind==='text')return h('div',{class:'src'},icon('quote',16,'q'),h('span',null,h('span',{class:'vh'},'Quoted citation: '),h('span',{class:'quote'},`“${it.matching_text}”`),spotWarn(it)));
  if(it.citation_kind==='location_only'){
   const b=it.bounding_box;
   const why=it.confirmable?h('span',{class:'why ok'},`Ties to: ${it.tied_by[0]?.label||''}${it.tied_by.length>1?` (+${it.tied_by.length-1} more)`:''}`):h('span',{class:'why bad'},it.reason);
   return h('div',{class:'src'},icon('pin',16,'p'),h('span',null,h('span',{class:'t'},`Located on page ${it.page} (no quoted text)`),
-   b?h('span',{class:'box',title:'Bounding box on the page, in PDF points from the top-left corner'},`box x ${Math.round(b.x)}, y ${Math.round(b.y)}, ${Math.round(b.w)} × ${Math.round(b.h)} pt`):null,why));
+   b?h('span',{class:'box',title:'Bounding box on the page, in PDF points from the top-left corner'},`box x ${Math.round(b.x)}, y ${Math.round(b.y)}, ${Math.round(b.w)} × ${Math.round(b.h)} pt`):null,why,spotWarn(it)));
  }
  return h('div',{class:'src'},icon('x',16,'n'),h('span',null,h('span',{class:'t'},'No citation'),h('span',{class:'why bad'},it.reason||'')));
 }
