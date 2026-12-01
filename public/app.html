@@ -1044,6 +1044,8 @@ const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1
 
 /* ---------- state ---------- */
 let data=null,asOf=null,periods=[],period=null,view='overview',returnView='overview',detailFor=null;
+// Deep links from the product page (post1 Task 6): a quarter asked for in the URL, and a jump to cure options once loaded.
+let wantPeriod=null,jumpAfterLoad=false;
 let sort={key:'status',dir:-1},search='',filter='all',rsearch='',chartKey=null,terms=null;
 let lastCsv=null,csvName=null,lastPolicy=null,polName=null,byKey=new Map(),borrowers=[],policyDoc=null;
 let loadState='loading',loadError='',rec=null;
@@ -1203,7 +1205,9 @@ async function load(url,opts){
  let j;
  try{const res=await fetch(url,opts);j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);}
  catch(e){if(!data){loadState='error';loadError=e.message;renderAll();}else{const t='Not applied: '+e.message+' The previous results are still shown.';m.className='msg err';m.textContent=t;toast(t,true);}return false;}
- ingest(j);m.textContent='';return true;
+ ingest(j);m.textContent='';
+ if(jumpAfterLoad){jumpAfterLoad=false;if(view==='detail')jumpTo('cureH');}
+ return true;
 }
 function ingest(j){
  data=j;loadState='ready';byKey=new Map();for(const r of j.results)byKey.set((r.borrower_id||'(missing)')+'|'+(r.period||'?'),r);
@@ -1212,6 +1216,7 @@ function ingest(j){
  const a=(j.assumptions||[]).find(t=>/as-of date/i.test(t));const m=a&&/(\d{4}-\d{2}-\d{2})/.exec(a);asOf=m?m[1]:null;
  if(!terms)terms=structuredClone(j.settings||DEFAULT_TERMS);
  if(!['borrower','status','change','headroom',...KEYS()].includes(sort.key))sort={key:'status',dir:-1};
+ if(wantPeriod&&periods.includes(wantPeriod))period=wantPeriod;wantPeriod=null;
  if(!period||!periods.includes(period)){const hist=periods.filter(p=>!isProj(p));period=(hist.length?hist:periods).at(-1)||null;}
  try{renderAll();}catch(e){console.error('Render error',e);$('page').replaceChildren(h('div',{class:'state',role:'alert'},icon('alert',22),h('div',null,h('h2',null,'This view could not be drawn'),h('p',null,e.message))));}
 }
@@ -2540,6 +2545,12 @@ $('sources').addEventListener('click',e=>{if(e.target===$('sources'))$('sources'
 /* ---------- routing ---------- */
 function route(first){
  let hsh=location.hash.slice(1);if(hsh==='how')hsh='method';
+ // #cure-BOR-09 opens the borrower and jumps to its cure options; a borrower or call-prep link may end in /2026-Q2
+ // to choose the quarter. The address is then rewritten to the plain #borrower-… or #callprep-… form.
+ let jumpCure=false;if(hsh.startsWith('cure-')){hsh='borrower-'+hsh.slice(5);jumpCure=true;}
+ const dq=/^(borrower|callprep)-(.+)\/(\d{4}-Q[1-4])$/.exec(hsh);if(dq){hsh=dq[1]+'-'+dq[2];if(periods.includes(dq[3]))period=dq[3];else wantPeriod=dq[3];}
+ if(jumpCure||dq)history.replaceState(null,'','#'+hsh);
+ if(jumpCure){if(first||!data)jumpAfterLoad=true;else pendingJump='cure';}
  if(hsh.startsWith('callprep-')){if(view!=='detail'&&view!=='callprep')returnView=LISTS.includes(view)?view:'borrowers';let id;try{id=decodeURIComponent(hsh.slice(9));}catch(e){id='';}detailFor=id;view='callprep';}
  else if(hsh.startsWith('borrower-')){if(view!=='detail'&&view!=='callprep'){returnView=LISTS.includes(view)?view:'borrowers';chartKey=null;}let id;try{id=decodeURIComponent(hsh.slice(9));}catch(e){id='';}if(id!==detailFor)chartKey=null;detailFor=id;view='detail';}
  else{detailFor=null;view=VIEWS.includes(hsh)?hsh:'overview';}

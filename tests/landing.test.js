@@ -20,9 +20,9 @@ test('the 30-second path sits right after the snapshot and reuses the page\'s ow
  const strip=html.slice(path,html.indexOf('</nav>',path));
  assert.match(strip,/>The 30-second path</);
  const links=[...strip.matchAll(/<a class="tlink" href="([^"]+)">([\s\S]*?)<\/a>/g)].map(m=>[m[1],m[2].replace(/<[^>]+>/g,'')]);
- assert.deepEqual(links,[['/app#borrower-BOR-01','BOR-01: $12,000 short of its DSCR minimum'],['/app#borrower-BOR-09','BOR-09: the cheapest cure plan'],['/app#callprep-BOR-03','BOR-03: the one-page call prep'],['#capabilities','See all eight features ↓']]);
+ assert.deepEqual(links,[['/app#borrower-BOR-01','BOR-01: $12,000 short of its DSCR minimum'],['/app#cure-BOR-09/2026-Q3','BOR-09: the cheapest cure plan'],['/app#callprep-BOR-03/2026-Q2','BOR-03: the one-page call prep'],['#capabilities','See all eight features ↓']]);
  assert.match(strip,/<span data-k="short">\$12,000<\/span>/,'the shortfall refreshes from /api/covenants like the rest of the page');
- for(const [href,label] of [['/app#borrower-BOR-01','Open BOR-01 in the application'],['/app#borrower-BOR-09','Open BOR-09’s cure options'],['/app#callprep-BOR-03','Open BOR-03’s call prep']])
+ for(const [href,label] of [['/app#borrower-BOR-01','Open BOR-01 in the application'],['/app#cure-BOR-09/2026-Q3','Open BOR-09’s cure options'],['/app#callprep-BOR-03/2026-Q2','Open BOR-03’s call prep']])
   assert.ok(html.includes(`href="${href}">${label}<`),`the section below links ${label} to the same place`);
 });
 
