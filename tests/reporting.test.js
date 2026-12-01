@@ -87,7 +87,7 @@ test('POST /api/reporting validates like POST /api/covenants: bad settings, file
    [{csv:'record_id,borrower_id,period,currency,debt_usd,ttm_ebitda_usd,ttm_debt_service_usd,ttm_available_cashflow_usd,max_leverage,min_dscr\n'},/no data rows/]];
   for(const [body,re] of cases){const r=await post(base,body);assert.equal(r.status,400,JSON.stringify(body));assert.match((await r.json()).error,re);}
   assert.equal((await post(base,{},{origin:'https://evil.example'})).status,403);
-  assert.equal((await fetch(base+'/api/reporting',{method:'PUT'})).status,401,'other methods fall through like any unknown route');
+  assert.equal((await fetch(base+'/api/reporting',{method:'PUT'})).status,404,'other methods fall through like any unknown route');
  }finally{s.close();}
 });
 

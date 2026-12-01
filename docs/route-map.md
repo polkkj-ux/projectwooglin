@@ -28,6 +28,8 @@ Mapped at `34ef5cc` (v17, the commit the live site serves). All handlers are in 
 
 Searched `public/` and every `fetch(`/`api(`/`getJSON(` call: none of these are called.
 
+**Status: all removed in Task 3** (with the Supabase sign-in check, `lib/supabase.js`, `@supabase/supabase-js`, `@electric-sql/pglite`, `supabase/migrations/`, `tests/database.js`, `scripts/check.js`, `scripts/import-data.js`). They and any unknown `/api/*` path now return `404 {"error":"Route not found"}`.
+
 | Route | Handler | Depends on | Tests |
 |---|---|---|---|
 | `GET /api/sample` | `server.js` → `lib/finance.js` `analyzeInvoices`, `data/invoices.csv` | — | `tests/core.test.js` "API demo, auth boundary, origin check and invalid CSV" |
