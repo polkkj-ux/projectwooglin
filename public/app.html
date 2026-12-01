@@ -1913,7 +1913,7 @@ function cureBody(j,b,body){
  const src=j.source==='snapshot'?`Solved offline with Gurobi ${j.gurobi_version||'(version not recorded)'} at ${stamp(j.solved_at)}`:`Solved live with Gurobi ${j.gurobi_version||''} at ${stamp(j.solved_at)}`;
  const out=[h('p',{class:'cx-src'},icon(j.source==='snapshot'?'doc':'check',15),src,j.terms?.overridden?.length?h('span',{class:'tag'},'What-if terms'):null)];
  if(j.live_solver)out.push(cureForm(j,b,body));
- else out.push(h('p',{class:'muted cx-note'},'These plans were solved ahead of time with Gurobi for the challenge’s synthetic dataset and are not re-solved here. If you change covenant terms, the exact engine re-checks these saved plans under the new terms; an uploaded CSV or policy turns cure planning off.'));
+ else out.push(h('p',{class:'muted cx-note'},'Served from a saved snapshot; this site does not re-solve. If you change covenant terms, the exact engine re-checks these saved plans under the new terms.'));
  const cheapest=j.options.find(o=>o.key==='cheapest');
  out.push(cheapest&&cheapest.status==='no_cure'?noCureCard(cheapest,j):h('div',{class:'cx-grid'},j.options.map(o=>cureCard(o,j))));
  if(j.dropped?.length)out.push(h('p',{class:'foot',style:'margin:0'},`${j.dropped.length===1?'One solver plan':j.dropped.length+' solver plans'} failed the exact re-check and ${j.dropped.length===1?'is':'are'} not shown.`));

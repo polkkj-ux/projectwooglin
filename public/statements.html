@@ -245,7 +245,7 @@ async function loadSources(){
  $('keyBadge').replaceChildren(icon('info',14),S.key?'LlamaExtract enabled':'Saved extractions only');
  $('keyBadge').title=S.key?'This server has a LlamaCloud key: uploads are extracted live and may use account credits.':'No LlamaCloud key on this server: upload is switched off; saved extractions can still be reviewed.';
  $('pick').disabled=!S.key;
- if(!S.key)$('upMsg').textContent='Live extraction needs a LlamaCloud key, so upload is off on this public demo; the team runs it locally. The saved extractions here were read from synthetic sample statements: review one instead.';
+ if(!S.key)$('upMsg').textContent='The live site has no extraction key, so upload is switched off and saved extractions are shown. They were read from synthetic sample statements; the team runs live extraction locally.';
  renderSaved();
 }
 function renderSaved(){

@@ -22,8 +22,9 @@ test('cure plans on the demo: served from the Gurobi snapshot, re-checked (not r
   assert.equal(whatIf.status,503);assert.match((await whatIf.json()).reason,/needs the live solver/);
  });}finally{s.close();}
  const app=await page('app.html');
- assert.match(app,/if\(j\.live_solver\)out\.push\(cureForm\(j,b,body\)\);\r?\n else out\.push\(h\('p',\{class:'muted cx-note'\},'These plans were solved ahead of time with Gurobi/,'the snapshot note shows whenever the what-if form does not');
- assert.match(app,/an uploaded CSV or policy turns cure planning off/);assert.match(app,/if\(lastCsv\|\|lastPolicy\)return Promise\.resolve\(null\);/);
+ assert.match(app,/if\(j\.live_solver\)out\.push\(cureForm\(j,b,body\)\);\r?\n else out\.push\(h\('p',\{class:'muted cx-note'\},'Served from a saved snapshot; this site does not re-solve\./,'the snapshot note shows whenever the what-if form does not');
+ assert.match(app,/Solved offline with Gurobi \$\{j\.gurobi_version/,'the line above it names the solver and version');
+ assert.match(app,/so it is not available while an uploaded CSV or policy is in use/);assert.match(app,/if\(lastCsv\|\|lastPolicy\)return Promise\.resolve\(null\);/);
 });
 
 test('policy upload on the demo: TXT works without Supabase; the policy is cited and checked, but limits come from the CSV; nothing is stored',async()=>{
@@ -57,5 +58,5 @@ test('statement reading on the demo: upload is off without a key and says why; s
  });}finally{s.close();}
  const st=await page('statements.html');
  assert.match(st,/\$\('pick'\)\.disabled=!S\.key;/);
- assert.match(st,/Live extraction needs a LlamaCloud key, so upload is off on this public demo/);
+ assert.match(st,/The live site has no extraction key, so upload is switched off and saved extractions are shown\./,'same words as the landing page');
 });
