@@ -96,6 +96,19 @@ a{color:inherit}
 .hero-shot figcaption{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:var(--ink-3)}
 
 /* section scaffolding */
+/* Guided first visit (post1 Task 6): hero video link, the 30-second path, the workflow video */
+.demo-note i{align-self:flex-start;margin-top:7px} /* first line, also when the caption wraps */
+.demo-note a{color:var(--champagne);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;white-space:nowrap}
+.path-in{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 32px}
+.path-h{margin:0;font-size:14px;font-weight:500;color:var(--ink-3)}
+.path ul{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0;padding:0;list-style:none;font-size:15.5px;line-height:1.5}
+.video{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--deep);box-shadow:0 0 0 1px var(--d-rule)}
+.video iframe,.video-play,.video-play img{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-play{display:grid;place-items:center;margin:0;padding:0;background:none;cursor:pointer}
+.video-play img{object-fit:cover;object-position:top left;opacity:.5}
+.video-btn{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--champagne);color:var(--midnight);transition:background .2s ease}
+.video-play:hover .video-btn{background:var(--champagne-hi)}
+.video-play:focus-visible{outline:2px solid var(--champagne);outline-offset:-4px}
 .sec{padding:clamp(80px,10vw,144px) 0}
 .h-display{margin:0;font:300 clamp(34px,3.9vw,56px)/1.06 var(--display);letter-spacing:-.014em;color:var(--ink)}
 .dark .h-display{color:var(--d-ink)}
@@ -271,6 +284,7 @@ html.js .step-media{display:none}
  .caps-head .intro{grid-column:1/-1}
 }
 @media (max-width:600px){
+ .path ul{flex-direction:column;gap:12px}
  body{font-size:16px}
  .lede{font-size:17px}
  .ctas .btn{flex:1 1 auto}
@@ -314,7 +328,7 @@ html.js .step-media{display:none}
    <div class="hero-side">
     <p class="lede">Monitor financial covenants, identify deteriorating credit performance, and verify every finding against its source.</p>
     <div class="ctas"><a class="btn btn-primary" href="/app">Explore Live Demo</a><a class="btn btn-quiet" href="#how-it-works">How It Works</a></div>
-    <p class="demo-note"><i aria-hidden="true"></i>Interactive demonstration · Synthetic financial data</p>
+    <p class="demo-note"><i aria-hidden="true"></i><span>Interactive demonstration · Synthetic financial data · <a href="#workflow-video"><span aria-hidden="true">▶ </span>Watch the demo</a></span></p>
    </div>
   </div>
   <figure class="hero-shot">
@@ -325,6 +339,18 @@ html.js .step-media{display:none}
   </figure>
  </div>
 </section>
+
+<nav class="path" aria-labelledby="pathH">
+ <div class="wrap path-in">
+  <p class="path-h" id="pathH">The 30-second path</p>
+  <ul>
+   <li><a class="tlink" href="/app#borrower-BOR-01">BOR-01: <span data-k="short">$12,000</span> short of its DSCR minimum</a></li>
+   <li><a class="tlink" href="/app#borrower-BOR-09">BOR-09: the cheapest cure plan</a></li>
+   <li><a class="tlink" href="/app#callprep-BOR-03">BOR-03: the one-page call prep</a></li>
+   <li><a class="tlink" href="#capabilities">See all eight features <span aria-hidden="true">↓</span></a></li>
+  </ul>
+ </div>
+</nav>
 
 <section class="sec platform" id="platform" aria-labelledby="platH">
  <div class="wrap">
@@ -479,6 +505,23 @@ html.js .step-media{display:none}
    <p>The same investigation is available for every borrower and quarter in the application, with no sign-up.</p>
    <a class="tlink" href="/app#borrower-BOR-01">Open BOR-01 in the application</a>
    <a class="btn btn-primary" href="/app">Explore Live Demo</a>
+  </div>
+ </div>
+</section>
+
+<section class="sec dark" style="background:var(--midnight)" id="workflow-video" aria-labelledby="videoH">
+ <div class="wrap">
+  <div class="g trust-head">
+   <h2 class="h-display" id="videoH">Watch the full workflow.</h2>
+   <p class="intro">The hackathon demo, recorded on this same synthetic dataset.</p>
+  </div>
+  <!-- Nothing loads from YouTube until the visitor presses play: the thumbnail is our own screenshot. -->
+  <div class="video" id="video">
+   <button class="video-play" type="button" aria-label="Play the demo video. This loads the YouTube player.">
+    <img src="/assets/s1.webp" srcset="/assets/s1.webp 994w, /assets/s1@2x.webp 1988w" sizes="(min-width:1368px) 1240px, calc(100vw - 2 * clamp(20px, 4.5vw, 64px))" width="994" height="584" loading="lazy" alt="">
+    <span class="video-btn" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+   </button>
+   <noscript><a href="https://youtu.be/X_AlI08GCNU">Watch the demo on YouTube</a></noscript>
   </div>
  </div>
 </section>
@@ -714,5 +757,12 @@ api('/api/cure?borrower=BOR-07&period=2026-Q3').then(j=>{
 api('/api/callprep?borrower=BOR-03&period=2026-Q2').then(j=>{
  if(!j||!j.header)return;const V={cp_status:j.header.status.label};if(j.questions)V.cp_q=String(j.questions.length);if(j.reporting&&j.reporting.consecutive_late_or_missing!=null)V.cp_run=pl(j.reporting.consecutive_late_or_missing,'quarter');put(V);
 }).catch(()=>{});
+/* demo video: swap the thumbnail for the youtube-nocookie player only when the visitor presses play */
+const VIDEO_ID='X_AlI08GCNU',playBtn=$('#video .video-play');
+if(playBtn)playBtn.addEventListener('click',()=>{const f=document.createElement('iframe');
+ // set before src: the page sends no referrer, and YouTube's player refuses to play without the site's origin
+ f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.setAttribute('allowfullscreen','');
+ f.title='Covenant Monitor hackathon demo video';f.src='https://www.youtube-nocookie.com/embed/'+VIDEO_ID+'?autoplay=1&rel=0';
+ $('#video').replaceChildren(f);f.focus();});
 </script>
 </body></html>

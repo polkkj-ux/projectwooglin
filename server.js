@@ -14,7 +14,7 @@ import {reportingRoute,callprepRoute} from './lib/lmm-api.js';
 const DEFAULT_CSV='./data/team/loan_covenants_extended.csv',ADDENDUM='team/covenant-policy-addendum.txt',SAMPLE_STATEMENTS='./data/team/sample-statements.csv';
 const rdData=n=>fs.readFile(new URL(n,import.meta.url),'utf8');
 // Same policy as vercel.json: inline script/style only, self-hosted fonts and images, API calls to this origin.
-export const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'";
+export const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com";
 const addendum=async()=>[{name:ADDENDUM,text:await rdData('./data/'+ADDENDUM)}];
 // Every request body goes through readBody (lib/limits.js): BODY.json unless the route carries files.
 const body=(req,limit=BODY.json,opts)=>readBody(req,limit,opts);
