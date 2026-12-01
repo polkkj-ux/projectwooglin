@@ -16,7 +16,7 @@ test('policy parse route: TXT returns text, PDF without key is a clear 503, bad 
   assert.deepEqual(await txt.json(),{status:'completed',text:'Hello policy'});
   const pdf=await post(base,'/api/policy/parse',{filename:'p.pdf',base64:Buffer.from('%PDF-1.4 x').toString('base64')});
   assert.equal(pdf.status,503);assert.match((await pdf.json()).error,/LLAMA_CLOUD_API_KEY/);
-  assert.equal((await post(base,'/api/policy/parse',{filename:'p.exe',base64:'AAAA'})).status,400);
+  assert.equal((await post(base,'/api/policy/parse',{filename:'p.exe',base64:'AAAA'})).status,415);
   assert.equal((await post(base,'/api/policy/parse',{filename:'p.pdf',base64:'***'})).status,400);
  }finally{if(saved)process.env.LLAMA_CLOUD_API_KEY=saved;s.close();}
 });

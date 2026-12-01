@@ -183,7 +183,7 @@ table.data{width:100%;border-collapse:collapse;font-size:13.5px}
    <div class="dz">
     <section class="panel" aria-labelledby="upH"><div class="panel-h" id="upHead"><h2 id="upH">Upload a statements PDF</h2></div>
      <div class="panel-b">
-      <p class="muted" style="margin:0;font-size:13px">Income statement, balance sheet and cash flow statement with four quarterly columns. Name the file like <code>BOR-09_2026-Q3.pdf</code> so it is matched to the borrower and quarter. PDF, up to 5 MB.</p>
+      <p class="muted" style="margin:0;font-size:13px">Income statement, balance sheet and cash flow statement with four quarterly columns. Name the file like <code>BOR-09_2026-Q3.pdf</code> so it is matched to the borrower and quarter. PDF, up to <span data-limit="pdf">3 MB</span>.</p>
       <div class="row2"><button class="btn btn-primary" type="button" id="pick" disabled>Choose PDF</button><input id="file" type="file" accept=".pdf,application/pdf" hidden></div>
       <p class="msg" id="upMsg" role="status" aria-live="polite"></p>
      </div>
@@ -230,7 +230,11 @@ const fmtDate=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('en
 const qs=new URLSearchParams(location.search);
 const forDesign=qs.get('for')==='design';
 const post=(url,b)=>fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
-async function getJSON(url,init){const r=await fetch(url,init);let j=null;try{j=await r.json();}catch{}if(!r.ok)throw Error(j?.error||`HTTP ${r.status}`);return j;}
+async function getJSON(url,init){const r=await fetch(url,init);let j=null;try{j=await r.json();}catch{}if(!r.ok)throw Error(j?.error||(r.status===413?'The file is too large for the server.':`HTTP ${r.status}`));return j;}
+// Upload limits, copied from lib/limits.js LIMITS (tests/limits.test.js fails if they drift).
+const UPLOAD_LIMITS={text:1_000_000,pdf:3_000_000};
+const fmtSize=n=>n<1_000_000?`${Math.ceil(n/1_000)} KB`:`${Math.ceil(n/10_000)/100} MB`;
+document.querySelectorAll('[data-limit]').forEach(e=>{const n=UPLOAD_LIMITS[e.dataset.limit];if(n)e.textContent=fmtSize(n);});
 
 let S={key:false,saved:[],src:null,review:null,confirmed:new Set(),filter:'used',result:null,busy:false};
 
@@ -258,7 +262,8 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)aw
 async function uploadPdf(f){
  const say=(t,c)=>{$('upMsg').className='msg'+(c?' '+c:'');$('upMsg').textContent=t;};
  if(!/\.pdf$/i.test(f.name))return say('Choose a PDF file.','err');
- if(f.size>5*1024*1024)return say('The PDF is larger than 5 MB.','err');
+ if(!f.size)return say(`“${f.name}” is empty.`,'err');
+ if(f.size>UPLOAD_LIMITS.pdf)return say(`Statements up to ${fmtSize(UPLOAD_LIMITS.pdf)}. This file is ${fmtSize(f.size)}.`,'err');
  say(`Uploading “${f.name}” to LlamaExtract…`);
  const base64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(f);});
  try{const j=await getJSON('/api/statements/extract',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({filename:f.name,base64})});

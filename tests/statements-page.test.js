@@ -33,8 +33,8 @@ test('app.html: Statements link in the sidebar; Designer upload accepts PDF and 
  assert.match(app,/fetch\('\/api\/statements\/extract',post\(\{filename:f\.name,base64\}\)\)/);
  assert.match(app,/sessionStorage\.getItem\('cm\.statements\.designer'\)/);
  assert.match(app,/if\(handoff\)recommend\(\);/);
- // The original CSV path is unchanged.
- assert.match(app,/if\(f\.size>1_000_000\)return say\('File too large \(1 MB max\)\.','err'\);/);
+ // The CSV path keeps its 1 MB limit, now shared with lib/limits.js (post1 Task 4).
+ assert.match(app,/if\(f\.size>UPLOAD_LIMITS\.text\)return usay\(`Statement files up to \$\{fmtSize\(UPLOAD_LIMITS\.text\)\}/);
  assert.match(app,/'Use sample statements'/);
  new Function(app.match(/<script>([\s\S]*)<\/script>/)[1]);
 });

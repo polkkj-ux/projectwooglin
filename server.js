@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {parseCSV} from './lib/csv.js';
 import {validateDocument,startParse,getParse,extractParseText} from './lib/documents.js';
+import {BODY,BODY_OPTS,HttpError,readBody,checkUpload,checkTextField} from './lib/limits.js';
 import {monitorCovenants,covenantColumnsError} from './lib/covenants.js';
 import {curePlan} from './lib/cure.js';
 import {recommendCovenants} from './lib/recommend.js';
@@ -15,7 +16,10 @@ const rdData=n=>fs.readFile(new URL(n,import.meta.url),'utf8');
 // Same policy as vercel.json: inline script/style only, self-hosted fonts and images, API calls to this origin.
 export const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'";
 const addendum=async()=>[{name:ADDENDUM,text:await rdData('./data/'+ADDENDUM)}];
-async function body(req){let size=0;const chunks=[];for await(const c of req){size+=c.length;if(size>7_100_000)throw Error('Request exceeds 7 MB');chunks.push(c);}return JSON.parse(Buffer.concat(chunks).toString()||'{}');}
+// Every request body goes through readBody (lib/limits.js): BODY.json unless the route carries files.
+const body=(req,limit=BODY.json,opts)=>readBody(req,limit,opts);
+// Routes that take a CSV and/or policy text as JSON strings.
+const dataBody=async req=>{const b=await body(req,BODY.data,BODY_OPTS.data);if(b&&typeof b==='object'){checkTextField(b.csv,'csv');checkTextField(b.policy,'policy');}return b;};
 // One request handler shared by the local server (createServer) and the Vercel function (api/index.js).
 export async function handleRequest(req,res){
  const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
@@ -25,19 +29,19 @@ export async function handleRequest(req,res){
   const url=new URL(req.url,'http://localhost');const p=url.pathname;
   if(req.method==='GET'&&p==='/api/health')return send(200,{ok:true,mode:'backend-only',llamaParseConfigured:Boolean(process.env.LLAMA_CLOUD_API_KEY),note:'Configured does not mean connection verified.'});
   if(req.method==='GET'&&p==='/api/covenants')return send(200,monitorCovenants(parseCSV(await rdData(DEFAULT_CSV)),await rdData('./data/documents/loan-policy.txt'),{supplements:await addendum()}));
-  if(req.method==='POST'&&p==='/api/covenants'){const b=await body(req);const rd=n=>fs.readFile(new URL(n,import.meta.url),'utf8');if(b.csv!==undefined&&typeof b.csv!=='string')throw Error('csv must be a string');if(b.policy!==undefined&&(typeof b.policy!=='string'||b.policy.length>2_000_000))throw Error('policy must be text under 2 million characters');if(b.csv!==undefined){const e=covenantColumnsError(b.csv);if(e)return send(400,{error:e});}const csv=b.csv??await rd(DEFAULT_CSV);const rows=parseCSV(csv);if(!rows.length)return send(400,{error:'The CSV has a header row but no data rows.'});const custom=typeof b.policy==='string';return send(200,monitorCovenants(rows,custom?b.policy:await rd('./data/documents/loan-policy.txt'),{sourceDocument:custom?(typeof b.policy_name==='string'&&/^[A-Za-z0-9_. -]{1,100}$/.test(b.policy_name)?b.policy_name:'uploaded-policy'):undefined,supplements:custom?[]:await addendum(),settings:b.settings}));}
+  if(req.method==='POST'&&p==='/api/covenants'){const b=await dataBody(req);const rd=n=>fs.readFile(new URL(n,import.meta.url),'utf8');if(b.csv!==undefined&&typeof b.csv!=='string')throw Error('csv must be a string');if(b.policy!==undefined&&(typeof b.policy!=='string'||b.policy.length>2_000_000))throw Error('policy must be text under 2 million characters');if(b.csv!==undefined){const e=covenantColumnsError(b.csv);if(e)return send(400,{error:e});}const csv=b.csv??await rd(DEFAULT_CSV);const rows=parseCSV(csv);if(!rows.length)return send(400,{error:'The CSV has a header row but no data rows.'});const custom=typeof b.policy==='string';return send(200,monitorCovenants(rows,custom?b.policy:await rd('./data/documents/loan-policy.txt'),{sourceDocument:custom?(typeof b.policy_name==='string'&&/^[A-Za-z0-9_. -]{1,100}$/.test(b.policy_name)?b.policy_name:'uploaded-policy'):undefined,supplements:custom?[]:await addendum(),settings:b.settings}));}
   // Covenant Designer: statements CSV in, recommended covenant package out. Stateless; nothing is stored.
   if(req.method==='GET'&&p==='/api/recommend/sample')return send(200,{name:'sample-statements.csv',csv:await rdData(SAMPLE_STATEMENTS)});
-  if(req.method==='POST'&&p==='/api/recommend'){const b=await body(req);if(typeof b.csv!=='string')throw Error('csv (the statements file as text) is required');return send(200,recommendCovenants(b.csv,{cushion_pct:b.cushion_pct??undefined,company:b.company??null}));}
+  if(req.method==='POST'&&p==='/api/recommend'){const b=await dataBody(req);if(typeof b.csv!=='string')throw Error('csv (the statements file as text) is required');return send(200,recommendCovenants(b.csv,{cushion_pct:b.cushion_pct??undefined,company:b.company??null}));}
   // Cure planner (v11): Gurobi proposes via OPT_URL, the exact engine re-checks; snapshot fallback for GET.
   if(req.method==='GET'&&p==='/api/cure'){const r=await curePlan({borrower:url.searchParams.get('borrower'),period:url.searchParams.get('period')});return send(r.code,r.body);}
   if(req.method==='POST'&&p==='/api/cure'){const b=await body(req);if(b===null||typeof b!=='object'||Array.isArray(b))throw Error('JSON object body required');const r=await curePlan({borrower:b.borrower,period:b.period,overrides:b.overrides,settings:b.settings});return send(r.code,r.body);}
   // Reporting compliance tracker (lower-middle-market): its own route and settings; covenant and cure results are unaffected.
-  if(p==='/api/reporting'&&(req.method==='GET'||req.method==='POST')){const r=await reportingRoute(req.method==='POST'?await body(req):{});return send(r.code,r.body);}
+  if(p==='/api/reporting'&&(req.method==='GET'||req.method==='POST')){const r=await reportingRoute(req.method==='POST'?await dataBody(req):{});return send(r.code,r.body);}
   // Relationship manager one-pager: assembled only from the monitor, reporting and cure results.
-  if(p==='/api/callprep'&&(req.method==='GET'||req.method==='POST')){const r=await callprepRoute(req.method==='POST'?await body(req):{borrower:url.searchParams.get('borrower'),period:url.searchParams.get('period')});return send(r.code,r.body);}
+  if(p==='/api/callprep'&&(req.method==='GET'||req.method==='POST')){const r=await callprepRoute(req.method==='POST'?await dataBody(req):{borrower:url.searchParams.get('borrower'),period:url.searchParams.get('period')});return send(r.code,r.body);}
   // Stateless policy parsing (no database). PDF goes to LlamaParse and may incur account usage; TXT is returned as-is.
-  if(req.method==='POST'&&p==='/api/policy/parse'){const b=await body(req);if(typeof b.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(b.base64)||typeof b.filename!=='string')throw Error('filename and base64 file required');const bytes=Buffer.from(b.base64,'base64');if(/\.txt$/i.test(b.filename)){validateDocument(bytes,b.filename);return send(200,{status:'completed',text:bytes.toString('utf8')});}if(!/\.pdf$/i.test(b.filename))throw Error('Use a PDF or TXT policy');if(!process.env.LLAMA_CLOUD_API_KEY)return send(503,{error:'PDF parsing is not enabled on this server (LLAMA_CLOUD_API_KEY is not set). Upload the policy as a .txt file instead, or add the key to the server environment.'});const r=await startParse(bytes,b.filename);const id=r?.job?.id||r?.id||r?.job_id;if(!id)return send(502,{error:'Parser did not return a job id',providerResult:r});return send(202,{status:'pending',job_id:id});}
+  if(req.method==='POST'&&p==='/api/policy/parse'){const b=await body(req,BODY.pdf,BODY_OPTS.policy);if(typeof b.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(b.base64)||typeof b.filename!=='string')throw Error('filename and base64 file required');const bytes=Buffer.from(b.base64,'base64');checkUpload(bytes,b.filename,'policy');if(/\.txt$/i.test(b.filename)){validateDocument(bytes,b.filename);return send(200,{status:'completed',text:bytes.toString('utf8')});}if(!process.env.LLAMA_CLOUD_API_KEY)return send(503,{error:'PDF parsing is not enabled on this server (LLAMA_CLOUD_API_KEY is not set). Upload the policy as a .txt file instead, or add the key to the server environment.'});const r=await startParse(bytes,b.filename);const id=r?.job?.id||r?.id||r?.job_id;if(!id)return send(502,{error:'Parser did not return a job id',providerResult:r});return send(202,{status:'pending',job_id:id});}
   const pm=p.match(/^\/api\/policy\/parse\/([A-Za-z0-9-]+)$/);
   if(req.method==='GET'&&pm){const r=await getParse(pm[1]);const st=String(r?.job?.status||r?.status||'unknown').toLowerCase();if(/fail|error|cancel/.test(st))return send(200,{status:'failed',providerResult:r});if(!/complete|success/.test(st))return send(200,{status:'pending'});const text=extractParseText(r);if(!text)return send(200,{status:'failed',error:'Parser finished but no text was found in the response; review providerResult.',providerResult:r});return send(200,{status:'completed',text});}
   // Read-only: the bundled sample policy text, so the UI can show cited sentences in context.
@@ -54,7 +58,10 @@ export async function handleRequest(req,res){
   if(!p.startsWith('/api/'))return send(404,{error:'Not found. The product page is at /, the application at /app, the API under /api/.'});
   // Any other /api/* path: a plain 404. (The organizer starter-pack routes and their Supabase sign-in check were removed.)
   return send(404,{error:'Route not found'});
- }catch(error){send(400,{error:error.message});}
+ }catch(error){
+  // HttpError carries its own status (413 too large, 415 wrong type); anything else is a 400 with its message, never a stack.
+  const code=error instanceof HttpError?error.status:400;if(code===413)res.setHeader('Connection','close');send(code,{error:error.message});
+ }
 }
 export function createServer(){return http.createServer(handleRequest);}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){createServer().listen(Number(process.env.PORT)||4180,'127.0.0.1',()=>console.log('Redhawk backend: http://127.0.0.1:'+(process.env.PORT||4180)+'/api/health'));}

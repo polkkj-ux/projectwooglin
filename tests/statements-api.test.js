@@ -36,12 +36,13 @@ test('POST /api/statements/extract: 503 without a key, same input checks as /api
    assert.equal(r.status,503);assert.match((await r.json()).error,/LLAMA_CLOUD_API_KEY is not set/);
    assert.equal((await post(base,'/api/statements/extract',{filename:'a.pdf',base64:'***'})).status,400);
    assert.equal((await post(base,'/api/statements/extract',{base64:pdf})).status,400);
-   const txt=await post(base,'/api/statements/extract',{filename:'a.txt',base64:pdf});assert.equal(txt.status,400);assert.match((await txt.json()).error,/must be a PDF/);
+   const txt=await post(base,'/api/statements/extract',{filename:'a.txt',base64:pdf});assert.equal(txt.status,415);assert.match((await txt.json()).error,/must be a PDF/);
   });
   llama=[];
   await withEnv({LLAMA_CLOUD_API_KEY:'test-key-not-real'},async()=>{
-   for(const [filename,base64] of [['../x.pdf',pdf],['BOR-09_2026-Q3.pdf',Buffer.from('not a pdf').toString('base64')],['big.pdf',Buffer.concat([Buffer.from('%PDF-'),Buffer.alloc(5_300_000)]).toString('base64')]]){
-    const r=await post(base,'/api/statements/extract',{filename,base64});assert.equal(r.status,400,filename);}
+   // Bad name: 400. Not a PDF by content: 415. Over the request limit: 413 (lib/limits.js).
+   for(const [filename,base64,code] of [['../x.pdf',pdf,400],['BOR-09_2026-Q3.pdf',Buffer.from('not a pdf').toString('base64'),415],['big.pdf',Buffer.concat([Buffer.from('%PDF-'),Buffer.alloc(5_300_000)]).toString('base64'),413]]){
+    const r=await post(base,'/api/statements/extract',{filename,base64});assert.equal(r.status,code,filename);}
    assert.equal(llama.length,0,'invalid files never reach LlamaCloud');
    const r=await post(base,'/api/statements/extract',{filename:'BOR-09_2026-Q3.pdf',base64:pdf});
    assert.equal(r.status,202);assert.deepEqual(await r.json(),{status:'pending',job_id:'ext-1',name:'BOR-09_2026-Q3.pdf',borrower_id:'BOR-09',period:'2026-Q3'});
