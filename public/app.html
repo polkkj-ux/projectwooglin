@@ -839,7 +839,7 @@ mark.cite.flash{animation:flash 1.6s ease-out}
   <section class="src" aria-labelledby="srcPolH">
    <div class="src-h"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path d="M9.8 12.5h5.6"/><path d="M9.8 16h5.6"/></svg>
     <div><h3 id="srcPolH">Loan policy</h3><p class="cur" id="srcPol"></p></div></div>
-   <p class="help">A TXT file is read as-is and replaces both the sample policy and the team addendum. A PDF is sent to the LlamaParse document parser if the server has a key; on this public demo PDF parsing is switched off. You review the text before any test runs. TXT up to <span data-limit="text">1 MB</span>; PDF up to <span data-limit="pdf">3 MB</span>.</p>
+   <p class="help">A TXT file is read as-is and replaces both the sample policy and the team addendum. A PDF is sent to the LlamaParse document parser if the server has a key; on this public demo PDF parsing is switched off. You review the text before any test runs. The uploaded policy supplies the definitions that results cite; each test’s limit still comes from the CSV, and a policy figure that differs is flagged for review. TXT up to <span data-limit="text">1 MB</span>; PDF up to <span data-limit="pdf">3 MB</span>.</p>
    <button class="btn" type="button" id="pickPol">Upload policy</button>
    <input id="upPol" type="file" accept=".txt,.pdf,text/plain,application/pdf" hidden>
   </section>
@@ -1238,7 +1238,7 @@ function renderTop(){
  b.title=lastCsv?`Figures from ${csvName||'an uploaded file'}, taken as supplied and not verified.`:'Fictional borrowers and figures created for the Redhawk Builds exercise.';
 }
 function renderSources(){
- $('srcLine').textContent=lastCsv||lastPolicy?'Uploaded files replace the sample until you restore it.':'Using the bundled synthetic sample.';
+ $('srcLine').textContent=lastCsv||lastPolicy?'Uploaded files replace the sample in this browser tab until you restore it or reload. Nothing is saved on the server.':'Using the bundled synthetic sample. Uploads stay in this browser tab; nothing is saved on the server.';
  $('srcCsv').textContent=lastCsv?`${csvName||'Uploaded CSV'} (uploaded, not verified)`:'Bundled sample: loan_covenants_extended.csv, the organizer’s figures plus team-made FCCR, current-ratio and revolver columns (synthetic)';
  $('srcPol').textContent=lastPolicy?`${polName} (uploaded, reviewed by you)`:'Bundled sample: loan-policy.txt with the team-written covenant addendum (both fictional)';
  $('reset').hidden=!(lastCsv||lastPolicy);
@@ -1913,6 +1913,7 @@ function cureBody(j,b,body){
  const src=j.source==='snapshot'?`Solved offline with Gurobi ${j.gurobi_version||'(version not recorded)'} at ${stamp(j.solved_at)}`:`Solved live with Gurobi ${j.gurobi_version||''} at ${stamp(j.solved_at)}`;
  const out=[h('p',{class:'cx-src'},icon(j.source==='snapshot'?'doc':'check',15),src,j.terms?.overridden?.length?h('span',{class:'tag'},'What-if terms'):null)];
  if(j.live_solver)out.push(cureForm(j,b,body));
+ else out.push(h('p',{class:'muted cx-note'},'These plans were solved ahead of time with Gurobi for the challenge’s synthetic dataset and are not re-solved here. If you change covenant terms, the exact engine re-checks these saved plans under the new terms; an uploaded CSV or policy turns cure planning off.'));
  const cheapest=j.options.find(o=>o.key==='cheapest');
  out.push(cheapest&&cheapest.status==='no_cure'?noCureCard(cheapest,j):h('div',{class:'cx-grid'},j.options.map(o=>cureCard(o,j))));
  if(j.dropped?.length)out.push(h('p',{class:'foot',style:'margin:0'},`${j.dropped.length===1?'One solver plan':j.dropped.length+' solver plans'} failed the exact re-check and ${j.dropped.length===1?'is':'are'} not shown.`));
