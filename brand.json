@@ -1,0 +1,12 @@
+{
+  "_note": "The one place for the product name and links. After editing, run `npm run brand` to copy the name into public/*.html and package.json; tests/brand.test.js fails if anything is out of step.",
+  "name": "CovWatch",
+  "package": "covwatch",
+  "tagline": "Private Credit Intelligence",
+  "formerName": "Covenant Monitor",
+  "siteUrl": "https://covwatch.com",
+  "currentUrl": "https://redhawk-builds-hackathon.vercel.app",
+  "siteUrlLive": false,
+  "repoUrl": "https://github.com/polkkj-ux/projectwooglin",
+  "videoUrl": "https://youtu.be/X_AlI08GCNU"
+}

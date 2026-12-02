@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from '../server.js';
+import {createServer} from '../server.js';import {BRAND} from '../lib/brand.js';
 const start=async()=>{const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));return {s,base:'http://127.0.0.1:'+s.address().port};};
 const post=(base,path,body)=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
 test('POST /api/covenants accepts an uploaded policy and defaults to the sample CSV',async()=>{
@@ -51,7 +51,7 @@ test('the product page is at /, the application at /app, legacy hash links are f
   const land=await fetch(base+'/');const lh=await land.text();assert.equal(land.status,200);
   assert.match(lh,/Know which borrowers/);assert.match(lh,/href="\/app"/);assert.match(lh,/location\.replace\('\/app#'\+h\)/);assert.match(lh,/addEventListener\('hashchange',go\)/);
   assert.match(land.headers.get('content-security-policy'),/img-src 'self'/);
-  for(const path of ['/app','/app/','/app.html']){const r=await fetch(base+path);assert.equal(r.status,200,path);assert.match(await r.text(),/<title>Covenant Monitor<\/title>/);assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);}
+  for(const path of ['/app','/app/','/app.html']){const r=await fetch(base+path);assert.equal(r.status,200,path);assert.ok((await r.text()).includes(`<title>${BRAND.name}</title>`));assert.match(r.headers.get('content-security-policy'),/default-src 'none'/);}
   const img=await fetch(base+'/assets/hero-attention@2x.webp');assert.equal(img.status,200);assert.equal(img.headers.get('content-type'),'image/webp');
   assert.equal((await fetch(base+'/assets/nope.webp')).status,404);
   assert.equal((await fetch(base+'/fonts/newsreader-display-300.woff')).status,200);

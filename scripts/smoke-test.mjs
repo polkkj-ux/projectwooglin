@@ -2,7 +2,7 @@
 // Compares the live API with the local covenant engine on the same bundled data, then exercises
 // CSV upload, rejection of bad files, policy text parsing and the dashboard page.
 import fs from 'node:fs/promises';
-import {parseCSV} from '../lib/csv.js';import {monitorCovenants} from '../lib/covenants.js';
+import {parseCSV} from '../lib/csv.js';import {monitorCovenants} from '../lib/covenants.js';import {BRAND} from '../lib/brand.js';
 const base=(process.argv[2]||'').replace(/\/+$/,'');if(!/^https?:\/\//.test(base)){console.error('Usage: node scripts/smoke-test.mjs https://your-app.vercel.app');process.exit(2);}
 const rd=n=>fs.readFile(new URL('../data/'+n,import.meta.url),'utf8');
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
@@ -11,7 +11,7 @@ const land=await fetch(base+'/');const lhtml=await land.text();
 ok(land.status===200&&lhtml.includes('Know which borrowers')&&lhtml.includes('href="/app"'),`GET / serves the product page with links to /app (${land.status})`);
 ok(lhtml.includes("location.replace('/app#'+h)"),'product page forwards legacy /#overview-style links to the application');
 const page=await fetch(base+'/app');const html=await page.text();
-ok(page.status===200&&html.includes('<title>Covenant Monitor</title>')&&html.includes('id="page"')&&html.includes("load('/api/covenants')"),`GET /app serves the dashboard (${page.status})`);
+ok(page.status===200&&html.includes(`<title>${BRAND.name}</title>`)&&html.includes('id="page"')&&html.includes("load('/api/covenants')"),`GET /app serves the dashboard (${page.status})`);
 ok(html.includes('Borrowers requiring attention')&&html.includes('id="rules"')&&html.includes('Kept only in this browser'),'GET /app includes the attention list, monitoring rules and browser-only review disclosure');
 for(const r of [land,page])ok(/default-src 'none'.*img-src 'self'/.test(r.headers.get('content-security-policy')||''),`${r===land?'product page':'dashboard'} has the Content-Security-Policy header with self-hosted images`);
 const img=await fetch(base+'/assets/hero-attention@2x.webp');ok(img.status===200&&(img.headers.get('content-type')||'').startsWith('image/webp'),`application screenshot is served (${img.status})`);

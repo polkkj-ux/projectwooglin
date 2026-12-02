@@ -1,10 +1,10 @@
 // The Statements review page and the two small app.html changes (sidebar link, Designer PDF upload).
-import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import {BRAND} from '../lib/brand.js';
 const rd=n=>fs.readFile(new URL('../public/'+n,import.meta.url),'utf8');
 const page=await rd('statements.html'),app=await rd('app.html');
 
 test('statements page: v8 shell, no external resources, and every figure comes from the API',()=>{
- assert.match(page,/<title>Statements · Covenant Monitor<\/title>/);
+ assert.ok(page.includes(`<title>Statements · ${BRAND.name}</title>`));
  assert.match(page,/--nav:#101A2B/);assert.match(page,/url\(\/fonts\/inter-400\.woff\)/);
  assert.doesNotMatch(page,/<script[^>]+src=|<link[^>]+stylesheet|https?:\/\/(?!www\.w3\.org)/,'no external scripts, styles or hosts (CSP)');
  for(const api of ['/api/statements/saved','/api/statements/extract','/api/statements/job','/api/statements/confirm'])assert.ok(page.includes(api),api);

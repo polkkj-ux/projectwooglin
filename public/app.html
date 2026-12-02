@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Covenant Monitor</title>
+<meta name="application-name" content="CovWatch">
+<title>CovWatch</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff) format('woff')}
@@ -797,12 +798,12 @@ mark.cite.flash{animation:flash 1.6s ease-out}
 <a class="skip" href="#main">Skip to content</a>
 <div class="app">
  <aside class="side" aria-label="Primary">
-  <a class="brand" href="#overview" aria-label="Covenant Monitor application, Portfolio Overview">
+  <a class="brand" href="#overview" aria-label="CovWatch application, Portfolio Overview">
    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#18263D" stroke="#2B3D59"/><path d="M6 11.5h18" stroke="#C4AE87" stroke-width="1.6" stroke-dasharray="3 2.2"/><path d="M6 21.5l5.2-3.4 4.4 1.6L24 13" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="13" r="2.2" fill="#FFFFFF"/></svg>
-   <span><b>Covenant Monitor</b><small>Private credit</small></span>
+   <span><b>CovWatch</b><small>Private credit</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="Sections"></nav>
-  <div class="side-foot"><b>Redhawk Builds 2026</b>Fictional, synthetic data. Not investment, credit or legal advice.<a class="home-link" href="/">About Covenant Monitor</a></div>
+  <div class="side-foot"><b>Redhawk Builds 2026</b>Fictional, synthetic data. Not investment, credit or legal advice.<a class="home-link" href="/">About CovWatch</a></div>
  </aside>
  <div class="main">
   <header class="top">
@@ -2133,7 +2134,7 @@ function renderMethod(page){
  const p=t=>h('p',null,t);
  const toc=[['covenant','What a covenant is'],['leverage','Leverage'],['dscr','Debt-service coverage'],['fccr','Fixed-charge coverage'],['current','Current ratio'],['springing','Springing covenants'],['headroom','Headroom'],['results','Test results'],['status','Borrower statuses'],['attention','Borrowers requiring attention'],['rules','Monitoring rules'],['review','Review notes and export'],['designer','Covenant Designer'],['scenario','Quarters after the reporting date'],['limits','What this tool does not decide'],['numbers','Where the numbers come from'],['assumptions','Assumptions']];
  const dd=(t,d)=>[h('dt',null,t),h('dd',null,d)];
- page.replaceChildren(pageHead(TITLES.method,'How Covenant Monitor tests borrowers, and how to read the results.'),
+ page.replaceChildren(pageHead(TITLES.method,'How CovWatch tests borrowers, and how to read the results.'),
   h('div',{class:'doc-layout'},h('nav',{class:'toc','aria-label':'On this page'},toc.map(([id,t])=>h('a',{href:'#m-'+id,onclick:e=>{e.preventDefault();$('m-'+id).scrollIntoView({behavior:'smooth',block:'start'});}},t))),
    h('div',{class:'article'},
     sec('covenant','What a covenant is',p('A covenant is a promise in a loan agreement that the borrower will keep certain financial ratios within agreed limits. Lenders test them every quarter. A failed test is an early warning: it tells the lender to look closer, talk to the borrower and check the agreement.')),

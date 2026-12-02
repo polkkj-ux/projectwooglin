@@ -8,6 +8,7 @@ POST /solve  -> solve_cure() result for one borrower-quarter (see opt/SPEC.md)
 WLS licence fields are read from opt/.env when present (WLSACCESSID, WLSSECRET, LICENSEID).
 That file is git-ignored; its values are never logged or returned.
 """
+import json
 import os
 import re
 
@@ -39,7 +40,10 @@ def load_env_params(path=os.path.join(HERE, ".env")):
 
 
 ENV_PARAMS = load_env_params()
-app = FastAPI(title="Covenant Monitor cure planner", version="1.0")
+# Product name from the repo-wide brand.json (the single source for the name and links).
+with open(os.path.join(HERE, "..", "brand.json"), encoding="utf-8") as f:
+    PRODUCT_NAME = json.load(f)["name"]
+app = FastAPI(title=f"{PRODUCT_NAME} cure planner", version="1.0")
 
 
 Num = Union[StrictStr, StrictInt, StrictFloat]  # decimal strings preferred; converted exactly to cents

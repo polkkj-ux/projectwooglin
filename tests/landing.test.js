@@ -38,7 +38,7 @@ test('the workflow video: between the walkthrough and the capabilities, and noth
  assert.ok(a<v&&v<c);
  const sec=section('workflow-video');
  assert.match(sec,/<h2 class="h-display" id="videoH">Watch the full workflow\.<\/h2>/);
- assert.match(sec,/<p class="intro">The hackathon demo, recorded on this same synthetic dataset\.<\/p>/);
+ assert.match(sec,/<p class="intro">The hackathon demo, recorded on this same synthetic dataset when the app was called Covenant Monitor\.<\/p>/);
  assert.doesNotMatch(html,/<iframe/,'no player in the page until the visitor presses play');
  assert.match(sec,/<button class="video-play" type="button"[^>]*>\s*<img src="\/assets\/s1\.webp"/,'the thumbnail is our own screenshot, so no request leaves the site');
  assert.match(html,/const VIDEO_ID='X_AlI08GCNU'/);assert.match(html,/'https:\/\/www\.youtube-nocookie\.com\/embed\/'\+VIDEO_ID/);
