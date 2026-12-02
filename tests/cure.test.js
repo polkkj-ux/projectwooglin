@@ -148,7 +148,7 @@ test('cure uses the monitor\'s data and settings: same rows, same base statuses,
   const mon=await (await fetch(base+'/api/covenants')).json();
   for(const x of mon.results.filter(x=>x.period==='2026-Q3')){const r=await curePlan({borrower:x.borrower_id,period:x.period},{optUrl:undefined,context:ctx,...noSnap,...quiet});assert.equal(r.body.needed,x.status!=='pass',x.borrower_id);}
  }finally{s.close();}
- // An FCCR-only breach is planned through C7: BOR-02 2026-Q2 with FCCR on maintenance needs $6,000 (README v7 demo figure)
+ // An FCCR-only breach is planned through C7: BOR-02 2026-Q2 with FCCR on maintenance needs $6,000 (CHANGELOG v7 demo figure)
  const m2=await mockSolver(async b=>smart(b));
  try{const fo=await curePlan({borrower:'BOR-02',period:'2026-Q2',settings:{modes:{fccr:'maintenance'}}},{optUrl:m2.url,context:ctx,...noSnap,...quiet});
   assert.deepEqual(fo.body.breach.failing,['fccr']);assert.equal(m2.calls[0].body.min_fccr,'1.10');

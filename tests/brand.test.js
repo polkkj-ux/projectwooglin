@@ -36,10 +36,20 @@ test('the former name appears only where history needs it: the video caption',()
 });
 
 test('spelling: always CovWatch (or covwatch in package names and domains), never CovLight',()=>{
- const files=[...PAGES,'brand.json','lib/brand.js','scripts/apply-brand.mjs','docs/design-system.md','opt/app.py','package.json'];
+ const files=[...PAGES,'README.md','brand.json','lib/brand.js','scripts/apply-brand.mjs','docs/design-system.md','opt/app.py','package.json'];
  for(const f of files){const t=rd(f);
   for(const m of t.matchAll(/cov[\s-]?watch/gi))assert.ok(m[0]==='CovWatch'||m[0]==='covwatch',`${f}: "${m[0]}"`);
   assert.doesNotMatch(t,/covlight/i,f);}
+});
+
+test('README: the name, its history line, and links that follow brand.json (live site, video)',()=>{
+ const md=rd('README.md');
+ assert.ok(md.startsWith(`# ${BRAND.name}\n`));
+ assert.ok(md.includes(`${BRAND.name} (built as *${BRAND.formerName}* at RedHawk Builds 2026).`));
+ assert.ok(md.includes(`**Live app:** ${visitorUrl()} `),'live link is the visitor URL; when siteUrlLive flips, update the README links');
+ for(const m of md.matchAll(/https:\/\/(redhawk-builds-hackathon\.vercel\.app|covwatch\.com)[^\s)]*/g))assert.ok(m[0].startsWith(visitorUrl()),`stale site link: ${m[0]}`);
+ assert.ok(md.includes(BRAND.videoUrl));
+ assert.equal([...md.matchAll(new RegExp(BRAND.formerName,'g'))].length,2,'former name only in the history line and the video note');
 });
 
 test('package.json, package-lock.json and the cure planner take their name from brand.json',()=>{

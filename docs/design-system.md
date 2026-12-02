@@ -1,6 +1,6 @@
 # CovWatch (formerly Covenant Monitor): design system, reverse-engineered
 
-This file covers the visual system only. Feature history and verification notes stay in `README.md` (sections v8 and v10 describe the redesign). Don't copy them here.
+This file covers the visual system only. Feature history and verification notes stay in `CHANGELOG.md` (sections v8 and v10 describe the redesign). Don't copy them here.
 
 Source: `polkkj-ux/projectwooglin`, commits `a3e9af4` → `c5b67d4` (Nov 7 2026), plus the two later commits that refined the landing page (`768116a`, `b6d581d`). Everything below is read from the actual CSS and markup in `public/index.html` (landing) and `public/app.html` (application).
 

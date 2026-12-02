@@ -84,7 +84,7 @@ test('reconciliation: every number on the BOR-01 2026-Q3 one-pager equals its fi
   for(const k of page.sections.filter(k=>k!=='footer'&&k!=='questions'))walk(page[k],k);
   assert.ok(seen>40,`walked ${seen} numbers`);
   for(const q of page.questions)for(const v of q.figures)assert.ok(vals.has(JSON.stringify(v)),`question ${q.rule}: ${v}`);
-  // spot checks against the README's known answers
+  // spot checks against the CHANGELOG's known answers (v6 demo, v11 cure table)
   const d=page.scorecard.find(x=>x.key==='dscr');assert.equal(d.value,1.1538);assert.equal(d.headroom_usd,'-12000.00');assert.equal(d.prior_value,1.2307);assert.equal(d.change,'weaker');
   assert.equal(page.what_it_would_take.cure.equity_cure_usd,'12000.00');assert.equal(page.header.debt_usd,cov.results.find(r=>r.record_id===page.header.record_id).inputs.debt_usd);
   assert.equal(page.header.newly_flagged,true);
