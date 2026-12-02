@@ -47,7 +47,7 @@ test('policy uploads: TXT up to 1 MB and valid UTF-8, PDF up to 3 MB with a PDF 
  try{await noKey(async()=>{
   const under=await post(base,'/api/policy/parse',file('policy.txt','a'.repeat(LIMITS.text)));assert.equal(under.status,200);assert.equal((await under.json()).text.length,LIMITS.text);
   assert.equal(await expectErr(await post(base,'/api/policy/parse',file('policy.txt','a'.repeat(LIMITS.text+1))),413),'Policy text files up to 1 MB. This file is 1.01 MB.');
-  await expectErr(await post(base,'/api/policy/parse',file('policy.pdf',pdfOf(LIMITS.pdf))),503,/LLAMA_CLOUD_API_KEY/);
+  await expectErr(await post(base,'/api/policy/parse',file('policy.pdf',pdfOf(LIMITS.pdf))),415,/could not be read as a PDF/); // passed size and type checks; a header alone is not a readable PDF
   assert.equal(await expectErr(await post(base,'/api/policy/parse',file('policy.pdf',pdfOf(LIMITS.pdf+1))),413),'Policy PDFs up to 3 MB. This file is 3.01 MB.');
   await expectErr(await post(base,'/api/policy/parse',file('policy.txt',Buffer.from([0xff,0xfe,0x41,0x00]))),415,/not a plain-text file/);
   await expectErr(await post(base,'/api/policy/parse',file('policy.pdf','plain text, not a PDF')),415,/not a PDF/);

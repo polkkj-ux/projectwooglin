@@ -840,14 +840,15 @@ mark.cite.flash{animation:flash 1.6s ease-out}
   <section class="src" aria-labelledby="srcPolH">
    <div class="src-h"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path d="M9.8 12.5h5.6"/><path d="M9.8 16h5.6"/></svg>
     <div><h3 id="srcPolH">Loan policy</h3><p class="cur" id="srcPol"></p></div></div>
-   <p class="help">A TXT file is read as-is and replaces both the sample policy and the team addendum. A PDF is sent to the LlamaParse document parser if the server has a key; on this public demo PDF parsing is switched off. You review the text before any test runs. The uploaded policy supplies the definitions that results cite; each test’s limit still comes from the CSV, and a policy figure that differs is flagged for review. TXT up to <span data-limit="text">1 MB</span>; PDF up to <span data-limit="pdf">3 MB</span>.</p>
+   <p class="help">A TXT file is read as-is and replaces both the sample policy and the team addendum. A PDF is read on this server: its text directly, and scanned pages with OCR (English, up to 10 scanned pages). Nothing is sent to an outside service. You review the text before any test runs. The uploaded policy supplies the definitions that results cite; each test’s limit still comes from the CSV, and a policy figure that differs is flagged for review. TXT up to <span data-limit="text">1 MB</span>; PDF up to <span data-limit="pdf">3 MB</span>.</p>
    <button class="btn" type="button" id="pickPol">Upload policy</button>
    <input id="upPol" type="file" accept=".txt,.pdf,text/plain,application/pdf" hidden>
   </section>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
   <section class="src" id="review" hidden aria-labelledby="revH">
    <h3 id="revH" style="margin:0;font-size:14px;color:var(--ink)">Review the extracted policy text</h3>
-   <p class="help">Compare this with the signed agreement. Parsers can misread tables and numbers. You can edit the text before running the tests.</p>
+   <p class="help">Compare this with the signed agreement. PDF text and OCR can misread tables and numbers. You can edit the text before running the tests.</p>
+   <p class="help" id="ocrNote" hidden></p>
    <label class="vh" for="polText">Extracted policy text</label><textarea id="polText"></textarea>
    <label class="chk" for="polOk"><input type="checkbox" id="polOk">I compared this text with the signed agreement, including every covenant definition and threshold. Until then it is not used.</label>
    <div class="row2"><button class="btn btn-primary" id="usePol" type="button" disabled>Run tests with this policy</button><button class="btn" id="cancelPol" type="button">Cancel</button></div>
@@ -1266,7 +1267,7 @@ function notices(){
  const note=(cls,ic,title,...body)=>h('div',{class:'note '+cls,role:cls==='bad'?'alert':null},icon(ic,17),h('div',null,h('b',null,title),...body));
  if(period&&isProj(period))out.push(note('warn','alert',`${plabel(period)} is a synthetic scenario, not reported results.`,`The quarter ends ${dlong(pend(period))}, after the ${dlong(asOf)} reporting date. Its figures are fictional illustrations included in the sample data. No forecasting method was used, so they are not a projection.`));
  if(data&&!asOf)out.push(note('warn','alert','Reporting date unavailable.','Quarters could not be checked against a reporting date, so none is marked as a synthetic scenario.'));
- if(lastPolicy)out.push(note('','info','The uploaded policy is not independently verified.',`Definitions come from “${polName}”${/\.pdf$/i.test(polName||'')?' as extracted by a document parser':''} and reviewed by you.`));
+ if(lastPolicy)out.push(note('','info','The uploaded policy is not independently verified.',`Definitions come from “${polName}”${/\.pdf$/i.test(polName||'')?' as read from the PDF (directly or by OCR)':''} and reviewed by you.`));
  const w=data?.policy?.warnings||[];
  if(w.length)out.push(note('bad','alert','Policy checks need attention',h('ul',null,w.map(t=>h('li',null,t)))));
  if(S&&(S.error||S.nodata||S.unev))out.push(note('warn','alert','Some borrowers could not be fully tested this quarter.',`${S.error} with a data error, ${S.nodata} without a report, ${S.unev} with a test that could not be calculated. None is treated as passing. Details are under Covenant Analysis.`));
@@ -2062,13 +2063,8 @@ function renderDesign(page){
  const range=h('input',{id:'cush',type:'range',min:'5',max:'50',step:'1',value:String(designInput.cushion),'aria-valuetext':designInput.cushion+' percent',oninput:e=>{designInput.cushion=Number(e.target.value);cushOut.textContent=e.target.value+'%';e.target.setAttribute('aria-valuetext',e.target.value+' percent');},onchange:()=>{if(rec)recommend();}});
  const file=h('input',{id:'stUp',type:'file',accept:'.csv,text/csv,.txt,text/plain,.pdf,application/pdf',hidden:true,onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;usay('');
   if(!f.size)return usay(`“${f.name}” is empty.`,'err');
-  if(/\.pdf$/i.test(f.name)){ // A PDF is read by LlamaExtract and reviewed on /statements; confirmed line items come back here.
-   if(f.size>UPLOAD_LIMITS.pdf)return usay(`Statements up to ${fmtSize(UPLOAD_LIMITS.pdf)}. This file is ${fmtSize(f.size)}.`,'err');usay('Sending the PDF to the statements review…');
-   try{const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(f);});
-    const res=await fetch('/api/statements/extract',post({filename:f.name,base64}));const j=await readJSON(res);
-    if(res.status===503){location.href='/statements?for=design';return;}if(!res.ok)throw Error(j.error||res.statusText);
-    location.href=`/statements?job=${encodeURIComponent(j.job_id)}&name=${encodeURIComponent(f.name)}&for=design`;}
-   catch(err){usay('Could not start the PDF review: '+err.message,'err');}return;}
+  if(/\.pdf$/i.test(f.name)){ // A PDF is read on /statements, behind the same LlamaCloud notice and confirmation as every statement upload;
+   usay('Opening the statements review. Choose the PDF there; confirmed line items come back here.');location.href='/statements?for=design';return;}
   if(f.size>UPLOAD_LIMITS.text)return usay(`Statement files up to ${fmtSize(UPLOAD_LIMITS.text)} as CSV or TXT. This file is ${fmtSize(f.size)}.`,'err');
   if(/\.(xlsx?|docx?)$/i.test(f.name))return usay('Save the statements as a CSV first (in Excel: File, Save As, CSV).','err');
   const t=await f.text();if(!t.trim())return usay(`“${f.name}” is empty.`,'err');
@@ -2526,12 +2522,10 @@ $('upPol').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
  if(!f.size)return err(`“${f.name}” is empty.`);
  {const pdf=/\.pdf$/i.test(f.name),max=pdf?UPLOAD_LIMITS.pdf:UPLOAD_LIMITS.text;if(f.size>max)return err(`${pdf?'Policy PDFs':'Policy text files'} up to ${fmtSize(max)}. This file is ${fmtSize(f.size)}.`);}
  if(!/^[A-Za-z0-9_. -]{1,100}$/.test(f.name))return err('Rename the file using letters, numbers, spaces, dots, dashes or underscores.');
- m.className='msg';m.textContent=/\.pdf$/i.test(f.name)?'Sending the PDF to the document parser…':'Reading the policy…';
+ m.className='msg';m.textContent=/\.pdf$/i.test(f.name)?'Reading the PDF… scanned pages take a few seconds each.':'Reading the policy…';
  try{let res=await fetch('/api/policy/parse',post({filename:f.name,base64:b64(await f.arrayBuffer())}));let j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);
-  const jobId=j.job_id;
-  for(let i=0;j.status==='pending';i++){if(i>60)throw Error('The parser is taking too long. Try again later.');m.textContent='Parsing… ('+(i+1)+')';await new Promise(r=>setTimeout(r,2000));res=await fetch('/api/policy/parse/'+encodeURIComponent(jobId));j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);}
   if(j.status!=='completed')throw Error(j.error||'Parsing failed.');
-  $('polText').value=j.text;$('polOk').checked=false;$('usePol').disabled=true;$('review').hidden=false;$('review').dataset.name=f.name;m.textContent='';$('polText').focus();
+  $('polText').value=j.text;{const o=$('ocrNote'),n=j.ocr_pages||[];o.hidden=!n.length;o.textContent=n.length?`${n.length===1?'Page':'Pages'} ${n.join(', ')} ${n.length===1?'was a scanned image':'were scanned images'}, read by OCR (lowest confidence ${j.ocr_confidence}%). Check every number and definition against the signed agreement.`:'';}$('polOk').checked=false;$('usePol').disabled=true;$('review').hidden=false;$('review').dataset.name=f.name;m.textContent='';$('polText').focus();
  }catch(x){err('Could not read policy: '+x.message);}};
 $('cancelPol').onclick=()=>{$('review').hidden=true;};
 $('polOk').onchange=e=>{$('usePol').disabled=!e.target.checked;};

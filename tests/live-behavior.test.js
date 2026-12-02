@@ -27,14 +27,15 @@ test('cure plans on the demo: served from the Gurobi snapshot, re-checked (not r
  assert.match(app,/so it is not available while an uploaded CSV or policy is in use/);assert.match(app,/if\(lastCsv\|\|lastPolicy\)return Promise\.resolve\(null\);/);
 });
 
-test('policy upload on the demo: TXT works without Supabase; the policy is cited and checked, but limits come from the CSV; nothing is stored',async()=>{
+test('policy upload on the demo: TXT and PDF (text or scanned) work without any key; the policy is cited and checked, but limits come from the CSV; nothing is stored',async()=>{
  const s=createServer(),base=await listen(s);
  try{await demoEnv(async()=>{
   const policy=(await fs.readFile(new URL('../data/documents/loan-policy.txt',import.meta.url),'utf8')).replace('maximum 3.00','maximum 2.00');
   const parsed=await (await post(base,'/api/policy/parse',{filename:'my-policy.txt',base64:Buffer.from(policy).toString('base64')})).json();
   assert.equal(parsed.status,'completed');
-  const pdf=await post(base,'/api/policy/parse',{filename:'my-policy.pdf',base64:Buffer.from('%PDF-1.4 x').toString('base64')});
-  assert.equal(pdf.status,503);assert.match((await pdf.json()).error,/Upload the policy as a \.txt file instead/);
+  const scan=await fs.readFile(new URL('fixtures/policy-scanned.pdf',import.meta.url));
+  const pdf=await (await post(base,'/api/policy/parse',{filename:'my-policy.pdf',base64:scan.toString('base64')})).json();
+  assert.equal(pdf.status,'completed');assert.deepEqual(pdf.ocr_pages,[1,2],'a scanned policy is read by OCR with no LlamaCloud key');
   const before=await (await fetch(base+'/api/covenants')).json();
   const after=await (await post(base,'/api/covenants',{policy:parsed.text,policy_name:'my-policy.txt'})).json();
   assert.equal(after.policy.definitions.leverage.source_document,'my-policy.txt');assert.match(after.policy.definitions.leverage.quote,/maximum 2\.00/);
@@ -45,6 +46,7 @@ test('policy upload on the demo: TXT works without Supabase; the policy is cited
  const app=await page('app.html');
  assert.match(app,/each test’s limit still comes from the CSV, and a policy figure that differs is flagged for review/);
  assert.match(app,/Nothing is saved on the server\./);
+ assert.match(app,/A PDF is read on this server: its text directly, and scanned pages with OCR/);
  assert.doesNotMatch(app,/store\.set\('cm\.(csv|policy|terms)/,'uploads and terms are never written to storage');
 });
 
@@ -57,6 +59,6 @@ test('statement reading on the demo: upload is off without a key and says why; s
   assert.equal(up.status,503);assert.match((await up.json()).error,/not enabled on this server/);
  });}finally{s.close();}
  const st=await page('statements.html');
- assert.match(st,/\$\('pick'\)\.disabled=!S\.key;/);
+ assert.match(st,/\$\('pick'\)\.disabled=!\(S\.key&&\$\('okShare'\)\.checked\);/);
  assert.match(st,/The live site has no extraction key, so upload is switched off and saved extractions are shown\./,'same words as the landing page');
 });

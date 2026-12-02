@@ -9,13 +9,13 @@ test('POST /api/covenants accepts an uploaded policy and defaults to the sample 
   assert.equal((await post(base,'/api/covenants',{policy:5})).status,400);
  }finally{s.close();}
 });
-test('policy parse route: TXT returns text, PDF without key is a clear 503, bad input is rejected',async()=>{
+test('policy parse route: TXT returns text, an unreadable PDF is a clear 415, bad input is rejected',async()=>{
  const {s,base}=await start();const saved=process.env.LLAMA_CLOUD_API_KEY;delete process.env.LLAMA_CLOUD_API_KEY;
  try{
   const txt=await post(base,'/api/policy/parse',{filename:'p.txt',base64:Buffer.from('Hello policy').toString('base64')});
   assert.deepEqual(await txt.json(),{status:'completed',text:'Hello policy'});
   const pdf=await post(base,'/api/policy/parse',{filename:'p.pdf',base64:Buffer.from('%PDF-1.4 x').toString('base64')});
-  assert.equal(pdf.status,503);assert.match((await pdf.json()).error,/LLAMA_CLOUD_API_KEY/);
+  assert.equal(pdf.status,415);assert.match((await pdf.json()).error,/could not be read as a PDF/);
   assert.equal((await post(base,'/api/policy/parse',{filename:'p.exe',base64:'AAAA'})).status,415);
   assert.equal((await post(base,'/api/policy/parse',{filename:'p.pdf',base64:'***'})).status,400);
  }finally{if(saved)process.env.LLAMA_CLOUD_API_KEY=saved;s.close();}

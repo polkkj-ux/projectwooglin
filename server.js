@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {parseCSV} from './lib/csv.js';
-import {validateDocument,startParse,getParse,extractParseText} from './lib/documents.js';
+import {validateDocument} from './lib/documents.js';
 import {BODY,BODY_OPTS,HttpError,readBody,checkUpload,checkTextField} from './lib/limits.js';
 import {monitorCovenants,covenantColumnsError} from './lib/covenants.js';
 import {curePlan} from './lib/cure.js';
@@ -27,7 +27,7 @@ export async function handleRequest(req,res){
   // Local backend only. Reject browser cross-origin calls; no wildcard CORS.
   if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return send(403,{error:'Cross-origin requests disabled'});
   const url=new URL(req.url,'http://localhost');const p=url.pathname;
-  if(req.method==='GET'&&p==='/api/health')return send(200,{ok:true,mode:'backend-only',llamaParseConfigured:Boolean(process.env.LLAMA_CLOUD_API_KEY),note:'Configured does not mean connection verified.'});
+  if(req.method==='GET'&&p==='/api/health')return send(200,{ok:true,mode:'backend-only',statementExtractionConfigured:Boolean(process.env.LLAMA_CLOUD_API_KEY),note:'Configured does not mean connection verified.'});
   if(req.method==='GET'&&p==='/api/covenants')return send(200,monitorCovenants(parseCSV(await rdData(DEFAULT_CSV)),await rdData('./data/documents/loan-policy.txt'),{supplements:await addendum()}));
   if(req.method==='POST'&&p==='/api/covenants'){const b=await dataBody(req);const rd=n=>fs.readFile(new URL(n,import.meta.url),'utf8');if(b.csv!==undefined&&typeof b.csv!=='string')throw Error('csv must be a string');if(b.policy!==undefined&&(typeof b.policy!=='string'||b.policy.length>2_000_000))throw Error('policy must be text under 2 million characters');if(b.csv!==undefined){const e=covenantColumnsError(b.csv);if(e)return send(400,{error:e});}const csv=b.csv??await rd(DEFAULT_CSV);const rows=parseCSV(csv);if(!rows.length)return send(400,{error:'The CSV has a header row but no data rows.'});const custom=typeof b.policy==='string';return send(200,monitorCovenants(rows,custom?b.policy:await rd('./data/documents/loan-policy.txt'),{sourceDocument:custom?(typeof b.policy_name==='string'&&/^[A-Za-z0-9_. -]{1,100}$/.test(b.policy_name)?b.policy_name:'uploaded-policy'):undefined,supplements:custom?[]:await addendum(),settings:b.settings}));}
   // Covenant Designer: statements CSV in, recommended covenant package out. Stateless; nothing is stored.
@@ -40,10 +40,9 @@ export async function handleRequest(req,res){
   if(p==='/api/reporting'&&(req.method==='GET'||req.method==='POST')){const r=await reportingRoute(req.method==='POST'?await dataBody(req):{});return send(r.code,r.body);}
   // Relationship manager one-pager: assembled only from the monitor, reporting and cure results.
   if(p==='/api/callprep'&&(req.method==='GET'||req.method==='POST')){const r=await callprepRoute(req.method==='POST'?await dataBody(req):{borrower:url.searchParams.get('borrower'),period:url.searchParams.get('period')});return send(r.code,r.body);}
-  // Stateless policy parsing (no database). PDF goes to LlamaParse and may incur account usage; TXT is returned as-is.
-  if(req.method==='POST'&&p==='/api/policy/parse'){const b=await body(req,BODY.pdf,BODY_OPTS.policy);if(typeof b.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(b.base64)||typeof b.filename!=='string')throw Error('filename and base64 file required');const bytes=Buffer.from(b.base64,'base64');checkUpload(bytes,b.filename,'policy');if(/\.txt$/i.test(b.filename)){validateDocument(bytes,b.filename);return send(200,{status:'completed',text:bytes.toString('utf8')});}if(!process.env.LLAMA_CLOUD_API_KEY)return send(503,{error:'PDF parsing is not enabled on this server (LLAMA_CLOUD_API_KEY is not set). Upload the policy as a .txt file instead, or add the key to the server environment.'});const r=await startParse(bytes,b.filename);const id=r?.job?.id||r?.id||r?.job_id;if(!id)return send(502,{error:'Parser did not return a job id',providerResult:r});return send(202,{status:'pending',job_id:id});}
-  const pm=p.match(/^\/api\/policy\/parse\/([A-Za-z0-9-]+)$/);
-  if(req.method==='GET'&&pm){const r=await getParse(pm[1]);const st=String(r?.job?.status||r?.status||'unknown').toLowerCase();if(/fail|error|cancel/.test(st))return send(200,{status:'failed',providerResult:r});if(!/complete|success/.test(st))return send(200,{status:'pending'});const text=extractParseText(r);if(!text)return send(200,{status:'failed',error:'Parser finished but no text was found in the response; review providerResult.',providerResult:r});return send(200,{status:'completed',text});}
+  // Stateless policy reading (no database, no external service). TXT is returned as-is; a PDF is read on this server:
+  // its text layer with pdf.js, and scanned pages with Tesseract OCR (lib/policy-pdf.js). The user reviews the text before use.
+  if(req.method==='POST'&&p==='/api/policy/parse'){const b=await body(req,BODY.pdf,BODY_OPTS.policy);if(typeof b.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(b.base64)||typeof b.filename!=='string')throw Error('filename and base64 file required');const bytes=Buffer.from(b.base64,'base64');checkUpload(bytes,b.filename,'policy');validateDocument(bytes,b.filename);if(/\.txt$/i.test(b.filename))return send(200,{status:'completed',text:bytes.toString('utf8')});const {pdfToText}=await import('./lib/policy-pdf.js');return send(200,{status:'completed',source:'pdf',...await pdfToText(bytes)});}
   // Read-only: the bundled sample policy text, so the UI can show cited sentences in context.
   if(req.method==='GET'&&p==='/api/policy')return send(200,{source_document:'documents/loan-policy.txt',text:await rdData('./data/documents/loan-policy.txt'),supplements:await addendum()});
   // Bundled web fonts (Inter and Newsreader, SIL OFL) and landing-page images; served statically by Vercel from public/.

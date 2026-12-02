@@ -570,7 +570,7 @@ html.js .step-media{display:none}
     <li class="step" id="cap-3" data-step="3">
      <span class="step-n" aria-hidden="true">3</span>
      <h3>Read the statements</h3>
-     <p>Each line item in a borrower’s statements PDF comes back with its page and, where available, its quoted text. Our code calculates, the analyst confirms; nothing is auto-accepted. Some values have a page location but no quoted text, and those can be confirmed only through a passing tie-out. A separate check compares a compliance certificate’s certified ratios with the engine’s. The statement PDFs are synthetic, and the live site has no extraction key, so upload is switched off and saved extractions are shown.</p>
+     <p>Each line item in a borrower’s statements PDF comes back with its page and, where available, its quoted text. Our code calculates, the analyst confirms; nothing is auto-accepted. Some values have a page location but no quoted text, and those can be confirmed only through a passing tie-out. A separate check compares a compliance certificate’s certified ratios with the engine’s. The statement PDFs are synthetic, and <span id="stmtUp">the live site has no extraction key, so upload is switched off and saved extractions are shown</span>.</p>
      <dl class="figs">
       <dt>BOR-09 statements, Q3 2026</dt><dd><span data-k="st9_n">96</span> values<span class="sub"><span data-k="st9_loc">60</span> with a page location only</span></dd>
       <dt>BOR-01 statements, Q3 2026</dt><dd><span data-k="st1_n">104</span> values<span class="sub"><span data-k="st1_loc">64</span> with a page location only</span></dd>
@@ -747,6 +747,8 @@ api('/api/reporting').then(j=>{
 }).catch(()=>{});
 api('/api/statements/saved').then(j=>{
  if(!j||!j.saved)return;const V={};
+ // With a LlamaCloud key on the server, visitors can upload their own statements: say so (the default text is the no-key case).
+ if(j.llama_configured===true&&Number.isInteger(j.max_pages)){const u=$('#stmtUp');if(u)u.textContent=`you can also upload your own statements (up to ${j.max_pages} pages), which LlamaCloud reads and then deletes`;}
  for(const [b,k] of [['BOR-09','st9'],['BOR-01','st1']]){const c=j.saved.find(x=>x.borrower_id===b&&x.period==='2026-Q3')?.citation_summary;if(c){V[k+'_n']=String(c.values);V[k+'_loc']=String(c.location_only);}}put(V);
 }).catch(()=>{});
 api('/api/cure?borrower=BOR-09&period=2026-Q3').then(j=>{

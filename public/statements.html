@@ -134,6 +134,8 @@ table.data{width:100%;border-collapse:collapse;font-size:13.5px}
 .saved b{color:var(--ink);font-weight:600}
 .saved small{display:block;color:var(--ink-3);font-size:12.5px}
 .msg{min-height:20px;font-size:13.5px;line-height:1.5}
+.chk{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.chk input{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:var(--blue)}
 .msg.err{color:var(--red)}.msg.okmsg{color:var(--teal);font-weight:500}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin:-12px 0 20px;font-size:13px;color:var(--ink-3)}
@@ -184,7 +186,11 @@ table.data{width:100%;border-collapse:collapse;font-size:13.5px}
    <div class="dz">
     <section class="panel" aria-labelledby="upH"><div class="panel-h" id="upHead"><h2 id="upH">Upload a statements PDF</h2></div>
      <div class="panel-b">
-      <p class="muted" style="margin:0;font-size:13px">Income statement, balance sheet and cash flow statement with four quarterly columns. Name the file like <code>BOR-09_2026-Q3.pdf</code> so it is matched to the borrower and quarter. PDF, up to <span data-limit="pdf">3 MB</span>.</p>
+      <p class="muted" style="margin:0;font-size:13px">Income statement, balance sheet and cash flow statement with four quarterly columns. PDF, up to <span data-limit="pdf">3 MB</span> and <span id="maxPages">6</span> pages. Name it like <code>BOR-09_2026-Q3.pdf</code> to match a sample borrower; any other name is reviewed as your own upload.</p>
+      <div id="upConsent" hidden>
+       <p class="muted" style="margin:10px 0 0;font-size:13px">The PDF is sent to LlamaCloud (LlamaIndex) to be read, under a random name, and deleted from LlamaCloud as soon as reading finishes. This server keeps nothing. Don’t upload confidential borrower data.</p>
+       <label class="chk" for="okShare"><input type="checkbox" id="okShare">These statements are synthetic, public or mine to share, and contain nothing confidential.</label>
+      </div>
       <div class="row2"><button class="btn btn-primary" type="button" id="pick" disabled>Choose PDF</button><input id="file" type="file" accept=".pdf,application/pdf" hidden></div>
       <p class="msg" id="upMsg" role="status" aria-live="polite"></p>
      </div>
@@ -245,7 +251,8 @@ async function loadSources(){
  S.key=j.llama_configured===true;S.saved=j.saved||[];
  $('keyBadge').replaceChildren(icon('info',14),S.key?'LlamaExtract enabled':'Saved extractions only');
  $('keyBadge').title=S.key?'This server has a LlamaCloud key: uploads are extracted live and may use account credits.':'No LlamaCloud key on this server: upload is switched off; saved extractions can still be reviewed.';
- $('pick').disabled=!S.key;
+ if(Number.isInteger(j.max_pages))$('maxPages').textContent=String(j.max_pages);
+ $('upConsent').hidden=!S.key;$('pick').disabled=!(S.key&&$('okShare').checked);
  if(!S.key)$('upMsg').textContent='The live site has no extraction key, so upload is switched off and saved extractions are shown. They were read from synthetic sample statements; the team runs live extraction locally.';
  renderSaved();
 }
@@ -258,7 +265,8 @@ function renderSaved(){
    h('small',null,`${s.pdf||s.name}${s.configuration?` · tier ${s.configuration.tier}, version ${s.configuration.version}`:''}`)),
   h('button',{class:'btn',type:'button','aria-label':`Review ${s.pdf||s.name}`,onclick:()=>openSaved(s.name)},S.src?.saved===s.name?'Reviewing':'Review'))));
 }
-$('pick').onclick=()=>$('file').click();
+$('okShare').onchange=()=>{$('pick').disabled=!(S.key&&$('okShare').checked);};
+$('pick').onclick=()=>{if($('okShare').checked)$('file').click();};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await uploadPdf(f);};
 async function uploadPdf(f){
  const say=(t,c)=>{$('upMsg').className='msg'+(c?' '+c:'');$('upMsg').textContent=t;};
@@ -286,7 +294,7 @@ async function openJob(id,name){
  for(let i=0;i<200;i++){
   let j;try{j=await getJSON(`/api/statements/job?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name||'')}`);}
   catch(e){status.className='msg err';status.textContent='Could not read the extraction job: '+e.message;return;}
-  if(j.status==='completed'){S.review=j;S.meta={pdf:name,extracted_at:new Date().toISOString(),live:true};renderWork();return;}
+  if(j.status==='completed'){S.review=j;S.extraction=j.extraction;S.meta={pdf:name,extracted_at:new Date().toISOString(),live:true,deleted:j.deleted_from_llamacloud===true};renderWork();return;}
   if(j.status==='failed'){status.className='msg err';status.textContent='LlamaExtract could not read this PDF: '+(j.error||'unknown error');return;}
   status.textContent=`Waiting for LlamaExtract… (${(i+1)*3} s)`;await new Promise(r=>setTimeout(r,3000));
  }
@@ -379,7 +387,7 @@ function resultPanel(){
 }
 async function runTests(){
  S.busy=true;renderWork();
- const body={confirmed:[...S.confirmed],...(S.src.saved?{saved:S.src.saved}:{job_id:S.src.job_id,name:S.src.name})};
+ const body={confirmed:[...S.confirmed],...(S.src.saved?{saved:S.src.saved}:{extraction:S.extraction,name:S.src.name})};
  try{S.result=await getJSON('/api/statements/confirm',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}
  catch(e){S.result={error:e.message};}
  S.busy=false;renderWork();const t=$('result');if(t)t.focus();
@@ -392,10 +400,12 @@ function renderWork(focusId){
  const head=h('div',null,
   h('div',{class:'sh',style:'margin-top:8px'},h('div',null,h('h2',null,`${r.borrower_id} · ${r.period}`,' ',S.meta?.synthetic?h('span',{class:'tag tag-syn'},'Synthetic'):null))),
   h('div',{class:'meta'},h('span',null,'Document ',h('b',null,r.source_document||'—')),
-   S.meta?.live?h('span',null,h('b',null,'Extracted live with LlamaExtract')):h('span',null,h('b',null,`Extracted offline with LlamaExtract on ${fmtDate(S.meta?.extracted_at)}`)),
+   S.meta?.live?h('span',null,h('b',null,'Extracted live with LlamaExtract'),S.meta.deleted?' · deleted from LlamaCloud after reading':''):h('span',null,h('b',null,`Extracted offline with LlamaExtract on ${fmtDate(S.meta?.extracted_at)}`)),
    S.meta?.pdf_sha256?h('span',null,'PDF SHA-256 ',h('b',{class:'num'},S.meta.pdf_sha256.slice(0,16)+'…')):null,
    h('span',null,'Quarters ',h('b',null,r.periods.join(', ')))),
   h('div',{class:'notes'},
+   r.borrower_id==='UPLOAD'?h('div',{class:'note'},icon('info',18),h('div',null,h('b',null,'Your own statements: you can review what was read, but the covenant test will usually stay blocked.'),
+    'This borrower is not in the sample data, so there is no covenant row for values to tie out against. Values located on a page without quoted text can be confirmed only through a tie-out, so most of them stay unconfirmable, and the run stays blocked until every value the row uses is confirmed.')):null,
    cs.location_only?h('div',{class:'note warn'},icon('pin',18),h('div',null,h('b',null,cs.message+'.'),
     'LlamaExtract returned a page and bounding box for these values but no quoted text. Each is marked “Located on page N (no quoted text)” and can be confirmed only if it passes a tie-out, which is named next to it. Check them on the page first.')):null,
    h('div',{class:'note'},icon('info',18),h('div',null,h('b',null,`${cs.quoted} of ${cs.values} values have quoted source text.`),

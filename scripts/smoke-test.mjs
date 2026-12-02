@@ -18,7 +18,9 @@ const img=await fetch(base+'/assets/hero-attention@2x.webp');ok(img.status===200
 const font=await fetch(base+'/fonts/inter-500.woff');ok(font.status===200,`bundled Inter font is served (${font.status})`);
 const pol=await (await fetch(base+'/api/policy')).json();ok(typeof pol.text==='string'&&pol.text.includes('DSCR is trailing'),'GET /api/policy returns the policy text for the evidence panel');
 const health=await (await fetch(base+'/api/health')).json();ok(health.ok===true,'GET /api/health ok');
-ok(health.llamaParseConfigured===false,'no LlamaParse key on the public server (PDF uploads cannot spend credits)');
+const keyed=health.statementExtractionConfigured===true;console.log(`INFO statement extraction ${keyed?'ENABLED (LlamaCloud key set)':'off (no LlamaCloud key)'}`);
+{const seven=(await fs.readFile(new URL('../tests/fixtures/seven-pages.pdf',import.meta.url))).toString('base64');const r=await post('/api/statements/extract',{filename:'smoke.pdf',base64:seven});
+ ok(keyed?r.status===422:r.status===503,keyed?`statement page limit refuses a 7-page PDF before LlamaCloud (${r.status}; no credits spent)`:`statement upload is off without a key (${r.status})`);}
 const live=await (await fetch(base+'/api/covenants')).json();
 const local=monitorCovenants(parseCSV(await rd('team/loan_covenants_extended.csv')),await rd('documents/loan-policy.txt'),{supplements:[{name:'team/covenant-policy-addendum.txt',text:await rd('team/covenant-policy-addendum.txt')}]});
 ok(JSON.stringify(live)===JSON.stringify(local),'live /api/covenants is identical to the local engine output (all 36 rows, citations, assumptions)');
@@ -31,7 +33,7 @@ for(const [label,body,re] of [['empty CSV',{csv:''},/empty/],['non-covenant file
 const sp=await post('/api/covenants',{settings:{modes:{fccr:'maintenance'}}});const spj=await sp.json();ok(sp.status===200&&spj.summary.dormant===0,'covenant terms toggle: FCCR maintenance leaves no dormant tests');
 const smp=await (await fetch(base+'/api/recommend/sample')).json();const rec=await (await post('/api/recommend',{csv:smp.csv})).json();ok(rec.recommendations?.find(x=>x.key==='leverage')?.threshold==='4.00','Covenant Designer: sample statements recommend leverage ≤ 4.00x');
 const parsed=await post('/api/policy/parse',{filename:'policy.txt',base64:Buffer.from(await rd('documents/loan-policy.txt')).toString('base64')});ok(parsed.status===200&&(await parsed.json()).status==='completed','policy .txt parse works');
-const pdf=await post('/api/policy/parse',{filename:'p.pdf',base64:Buffer.from('%PDF-1.4 x').toString('base64')});ok(pdf.status===503,'PDF parse clearly disabled (503) without a key');
+const scan=await fs.readFile(new URL('../tests/fixtures/policy-scanned.pdf',import.meta.url));const t0=Date.now();const pdf=await post('/api/policy/parse',{filename:'policy-scanned.pdf',base64:scan.toString('base64')});const pj=pdf.status===200?await pdf.json():{};ok(pj.status==='completed'&&JSON.stringify(pj.ocr_pages)==='[1,2]'&&/minimum 1\.20\./.test(pj.text),`scanned policy PDF read by OCR on the server (${pdf.status}, ${Date.now()-t0} ms)`);
 const xo=await fetch(base+'/api/covenants',{method:'POST',headers:{'content-type':'application/json',origin:'https://evil.example'},body:'{}'});ok(xo.status===403,'cross-origin POST refused');
 // Cure planner (v9): the deployment has no live solver, so BOR-09 2026-Q3 must come from data/cure_snapshot.json, re-checked by the exact engine.
 const cure=await (await fetch(base+'/api/cure?borrower=BOR-09&period=2026-Q3')).json();const cc=cure.options?.find(o=>o.key==='cheapest');
