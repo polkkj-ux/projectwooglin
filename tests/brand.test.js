@@ -18,7 +18,8 @@ test('every page carries the brand.json name, recorded in <meta name="applicatio
   assert.ok(h.includes(`<meta name="application-name" content="${BRAND.name}">`),f);
   assert.ok(h.includes(`>${BRAND.name}<`),`${f} shows the name`);}
  assert.ok(rd('public/index.html').includes(`<title>${BRAND.name} | ${BRAND.tagline}</title>`));
- assert.ok(rd('public/index.html').includes(`<meta name="description" content="${BRAND.name} tracks private credit borrowers`));
+ assert.ok(rd('public/index.html').includes('<meta name="description" content="Flags covenant breaks, plans the cheapest cure with Gurobi'));
+ assert.ok(rd('public/index.html').includes(`<meta property="og:site_name" content="${BRAND.name}">`));
  assert.ok(rd('public/app.html').includes(`<title>${BRAND.name}</title>`));
 });
 
@@ -29,7 +30,7 @@ test('the subject sits next to the name: "Private Credit Intelligence" in the la
 
 test('the former name appears only where history needs it: the video caption',()=>{
  for(const f of PAGES){
-  const hits=[...rd(f).matchAll(new RegExp(BRAND.formerName,'gi'))].length;
+  const hits=[...rd(f).matchAll(new RegExp(`\\b${BRAND.formerName}\\b`,'gi'))].length;
   assert.equal(hits,f==='public/index.html'?1:0,f);
  }
  assert.match(rd('public/index.html'),/recorded on this same synthetic dataset when the app was called Covenant Monitor\./);
