@@ -6,7 +6,7 @@
   "formerName": "Covenant Monitor",
   "siteUrl": "https://covwatch.com",
   "currentUrl": "https://redhawk-builds-hackathon.vercel.app",
-  "siteUrlLive": false,
+  "siteUrlLive": true,
   "repoUrl": "https://github.com/polkkj-ux/projectwooglin",
   "videoUrl": "https://youtu.be/X_AlI08GCNU"
 }

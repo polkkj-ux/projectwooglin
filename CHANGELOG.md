@@ -1,4 +1,14 @@
 
+## Live at covwatch.com (v21)
+
+The product is now served at https://covwatch.com. The old redhawk-builds-hackathon.vercel.app address and www.covwatch.com redirect there.
+
+- **Links:** `brand.json` `siteUrlLive` is now true, so visitor links point at covwatch.com. The README's links follow (`tests/brand.test.js` checks them). The pages have no canonical or og:url tag, so nothing else changes.
+- **Statement upload is on:** the live site has its own LlamaCloud project on the free plan with no card, so the monthly credits are a hard cap. The README no longer says upload is switched off.
+- **Rate limit:** one Vercel firewall rule allows 5 requests a minute per IP to `/api/statements/extract` and `/api/policy/parse` together (Hobby allows one rate-limit rule). Checked on covwatch.com: the 6th request within a minute was refused with 403.
+- **Web Analytics:** each page loads Vercel's cookieless analytics script from `/_vercel/insights/script.js`, only when served from covwatch.com (not locally or on previews). The CSP's `script-src` adds `'self'` for it; nothing else in the CSP changes.
+- **Line endings:** a new `.gitattributes` stops git converting `data/**` and PDFs. On a Windows checkout with `core.autocrlf`, `data/team/covenant-policy-addendum.txt` gained CR characters, moving its citation positions by one, so `npm run smoke` failed its live-versus-local check although production was correct.
+
 ## Checked on the page: eye checks for values with no tie-out (v20)
 
 A visitor's own statements can now reach covenant results. Before, a value LlamaExtract located on a page without quoted text could be confirmed only through a passing tie-out. For a borrower outside the sample data there is usually nothing to tie out to, so the covenant run stayed blocked.
