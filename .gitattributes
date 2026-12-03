@@ -1,0 +1,4 @@
+# Data files are read byte for byte: citation positions depend on their exact line endings,
+# so git never converts them (loan-policy.txt is stored with CRLF, most others with LF).
+data/** -text
+*.pdf binary

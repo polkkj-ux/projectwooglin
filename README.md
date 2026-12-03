@@ -46,8 +46,8 @@ CovWatch checks private credit borrowers against their loan covenants each quart
 
 ## Try it
 
-- **Live app:** https://redhawk-builds-hackathon.vercel.app (no sign-up)
-- **Start with BOR-01:** open the app. In *Borrowers requiring attention*, choose **Investigate** on BOR-01. DSCR fell to 1.15x against a 1.20x minimum, which is $12,000 short. Open the cited policy sentence. Then look at [BOR-09's cure options](https://redhawk-builds-hackathon.vercel.app/app#cure-BOR-09/2026-Q3) and [BOR-03's call prep](https://redhawk-builds-hackathon.vercel.app/app#callprep-BOR-03/2026-Q2).
+- **Live app:** https://covwatch.com (no sign-up)
+- **Start with BOR-01:** open the app. In *Borrowers requiring attention*, choose **Investigate** on BOR-01. DSCR fell to 1.15x against a 1.20x minimum, which is $12,000 short. Open the cited policy sentence. Then look at [BOR-09's cure options](https://covwatch.com/app#cure-BOR-09/2026-Q3) and [BOR-03's call prep](https://covwatch.com/app#callprep-BOR-03/2026-Q2).
 - **Demo video:** https://youtu.be/X_AlI08GCNU (recorded when the app was called Covenant Monitor)
 
 ## How it works
@@ -68,7 +68,7 @@ All borrowers and figures are fictional.
 - **From the organizers:** `data/loan_covenants.csv` (9 borrowers, 4 quarters) and `data/documents/loan-policy.txt`, the challenge's synthetic dataset, unchanged. The quarters after the 30 September 2026 data date (Q4) are labelled a synthetic scenario. The other CSVs in `data/` belong to other challenges and aren't used.
 - **Added by the team, also synthetic:** FCCR, current-ratio, revolver and reporting columns (`data/team/loan_covenants_extended.csv`), a policy addendum defining those covenants, sample statements, cure terms and a cure policy, and the statement and certificate PDFs (marked SYNTHETIC on every page).
 - **Runs live:** the covenant engine, citations, policy upload (TXT, or PDF with OCR for scanned pages), the setup checklist, reporting, call prep and the Covenant Designer.
-- **Computed ahead of time, locally:** cure plans, solved with Gurobi 13.0.3 and served from `data/cure_snapshot.json`. They are re-checked by the engine on every request, not re-solved. Statement extractions were made with LlamaExtract on 8 November 2026 and saved unedited. The live site has no extraction key yet, so statement upload is switched off there and the saved extractions are shown.
+- **Computed ahead of time, locally:** cure plans, solved with Gurobi 13.0.3 and served from `data/cure_snapshot.json`. They are re-checked by the engine on every request, not re-solved. Statement extractions were made with LlamaExtract on 8 November 2026 and saved unedited. On the live site visitors can also upload their own statements, read by LlamaExtract when they upload them.
 
 ## How we verified it
 
@@ -85,7 +85,7 @@ All borrowers and figures are fictional.
 - **A small, uniform dataset.** Every borrower has the same limits (3.00x leverage, 1.20x DSCR), the same DSCR path (1.31x, 1.23x, 1.15x, 1.08x) and about $1.0–1.3M of debt.
 - **A tax figure read from the wrong line.** In one statement run, cash taxes were cited from the income-tax-expense line. The amounts were equal, so no tie-out caught it. The review screen now warns when two line items cite the same spot, which catches this case. A wrong line elsewhere on the page still depends on the analyst reading the citation.
 - **No real analyst has used the review screen.** Extraction has been tried only on clean, machine-made synthetic PDFs.
-- **The live upload path.** Statement upload is off on the live site until a LlamaCloud key is added there. With a key, a 3-page statement uses about 75 of the free plan's 10,000 monthly credits. When the credits run out, uploads pause with a message until the monthly reset. Deleting after reading and the cleanup of abandoned uploads were checked against the real LlamaCloud on 3 December 2026 (`scripts/live-check-statements.mjs`).
+- **The live upload path.** Statement upload is on at covwatch.com, using a LlamaCloud project of its own on the free plan with no card, so the monthly credits are a hard cap. Upload and policy-parse requests are rate-limited to 5 a minute per visitor by the Vercel firewall. A 3-page statement uses about 75 of the free plan's 10,000 monthly credits. When the credits run out, uploads pause with a message until the monthly reset. Deleting after reading and the cleanup of abandoned uploads were checked against the real LlamaCloud on 3 December 2026 (`scripts/live-check-statements.mjs`).
 - **Your own statements lean on eye checks.** The reader expects four quarterly columns of our line items. For a borrower outside the sample data, values located on a page without quoted text have nothing to tie out to, so the analyst checks them by eye. In the BOR-09 sample, reviewed as an unknown borrower, that is 26 of the 36 values the covenant row uses. An eye check is weaker than quoted text or a tie-out, and it is how a figure read from the wrong line could slip through, so the result names how many values rest on it. Such borrowers are tested against the sample policy's limits, not their own agreement's.
 - **Policy uploads.** A policy upload (TXT or PDF) changes the cited definitions while each limit still comes from the data, stays in the browser tab, and switches cure plans off while it is in use. A live upload test is still to come.
 - **Browser-only notes.** Review notes and early-warning rules live in one browser. There are no accounts, no shared storage and no audit log.

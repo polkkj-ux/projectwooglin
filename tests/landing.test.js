@@ -45,8 +45,8 @@ test('the workflow video: between the walkthrough and the capabilities, and noth
  assert.match(html,/f\.setAttribute\('referrerpolicy','strict-origin-when-cross-origin'\)[\s\S]*?f\.src=/,'referrer policy is set before src');
 });
 
-test('CSP: the only new allowance is framing youtube-nocookie.com, identical locally and on Vercel',async()=>{
+test('CSP: the only allowances beyond self-hosted assets are framing youtube-nocookie.com and the same-origin analytics script, identical locally and on Vercel',async()=>{
  const vercel=JSON.parse(await fs.readFile(new URL('../vercel.json',import.meta.url),'utf8')).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;
  assert.equal(vercel,CSP);
- assert.equal(CSP,"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com");
+ assert.equal(CSP,"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com");
 });

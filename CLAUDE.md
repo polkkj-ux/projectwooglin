@@ -26,5 +26,6 @@ or a known limit changes.
 ## Environment and deployment
 Claude Code runs in a Docker sandbox; the dev server (127.0.0.1:4180) is reachable only inside the
 container, so visual review happens on Vercel preview URLs. Production is
-https://redhawk-builds-hackathon.vercel.app and deploys automatically from main. Branch previews
+https://covwatch.com (the old redhawk-builds-hackathon.vercel.app address redirects there) and deploys
+automatically from main. Branch previews
 need a Vercel login. Never merge to main without the user's approval.
