@@ -2,7 +2,7 @@
 // Vercel entry must enforce it identically; the pages' copies must not drift.
 import {test} from 'node:test';import assert from 'node:assert/strict';import http from 'node:http';import fs from 'node:fs/promises';
 import {createServer} from '../server.js';import vercelHandler from '../api/index.js';
-import {LIMITS,BODY,VERCEL_BODY_LIMIT,fmtSize} from '../lib/limits.js';
+import {LIMITS,BODY,VERCEL_BODY_LIMIT,fmtSize,readBody} from '../lib/limits.js';import {PassThrough} from 'node:stream';
 
 const listen=async srv=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));return `http://127.0.0.1:${srv.address().port}`;};
 // The Vercel function behind the vercel.json rewrite: /api/<path> arrives as /api/index?__p=<path>.
@@ -13,11 +13,15 @@ const pdfOf=n=>Buffer.concat([Buffer.from('%PDF-1.4\n'),Buffer.alloc(n-9,0x20)])
 async function noKey(f){const k=process.env.LLAMA_CLOUD_API_KEY;delete process.env.LLAMA_CLOUD_API_KEY;try{return await f();}finally{if(k!==undefined)process.env.LLAMA_CLOUD_API_KEY=k;}}
 async function expectErr(res,status,re){assert.equal(res.status,status);const j=await res.json();assert.deepEqual(Object.keys(j),['error']);if(re)assert.match(j.error,re);return j.error;}
 // A raw request, so a test can declare a Content-Length or stream a body with no length at all.
+// Its own connection (agent:false), closed once the answer is read: a refused upload leaves the server waiting for
+// the rest of that body, so the connection must never be reused for another request.
 function raw(base,path,{headers={},chunks=[]}){
  return new Promise((ok,no)=>{const u=new URL(base+path);
-  const req=http.request({host:u.hostname,port:u.port,path:u.pathname,method:'POST',headers:{'content-type':'application/json',...headers}},res=>{let t='';res.on('data',c=>t+=c);res.on('end',()=>ok({status:res.statusCode,body:JSON.parse(t)}));});
-  req.on('error',e=>{if(!['EPIPE','ECONNRESET'].includes(e.code))no(e);}); // the server may close once it has answered
-  req.setTimeout(5000,()=>{req.destroy();no(Error('No answer within 5 s: the server is waiting for a body it should have refused'));});
+  let answered=false;const timer=setTimeout(()=>{req.destroy();no(Error('No answer within 5 s: the server is waiting for a body it should have refused'));},5000);
+  const req=http.request({host:u.hostname,port:u.port,path:u.pathname,method:'POST',agent:false,headers:{'content-type':'application/json',...headers}},res=>{answered=true;let t='';res.on('data',c=>t+=c);res.on('end',()=>{clearTimeout(timer);req.destroy();ok({status:res.statusCode,body:JSON.parse(t)});});});
+  // The server may close once it has answered. A reset before any answer is a failure, never a silent wait
+  // (on Windows a reset can arrive before the response is read; that is what this guards against).
+  req.on('error',e=>{if(answered&&['EPIPE','ECONNRESET'].includes(e.code))return;clearTimeout(timer);no(Error(`Connection ${e.code||e.message} before the server's answer was read`));});
   (async()=>{for(const c of chunks){if(req.destroyed)break;req.write(c);await new Promise(r=>setImmediate(r));}req.end();})();
  });
 }
@@ -81,9 +85,14 @@ test('request bodies: an over-limit Content-Length is refused before the body is
   // Declares 5 MB but sends almost nothing: the 413 arrives anyway, so the server never waited for the body.
   const declared=await raw(base,'/api/statements/extract',{headers:{'content-length':'5000000'},chunks:['{"filename":"a.pdf"']});
   assert.equal(declared.status,413);assert.equal(declared.body.error,'Statements up to 3 MB. This file is about 3.75 MB.');
-  // No Content-Length: 300 KB streamed to a plain-JSON route stops being stored once it passes 100 KB.
-  const streamed=await raw(base,'/api/cure',{headers:{'transfer-encoding':'chunked'},chunks:Array.from({length:30},()=>'x'.repeat(10_000))});
-  assert.equal(streamed.status,413);assert.equal(streamed.body.error,'Requests up to 100 KB. This file is larger than that.');
+  // No Content-Length: a streamed body stops being stored once it passes the limit. Checked on the body reader
+  // itself, because how a socket behaves when the server answers mid-upload differs between Linux and Windows.
+  // 10 KB at a time with a pause between, as a network delivers it; record how much had arrived when it refused.
+  const stream=new PassThrough();stream.headers={'transfer-encoding':'chunked'};let sent=0,at=null;
+  const read=readBody(stream,BODY.json).then(()=>null,err=>{at=sent;return err;});
+  for(let n=0;n<30&&at===null;n++){stream.write(Buffer.alloc(10_000,0x78));sent+=10_000;await new Promise(r=>setImmediate(r));}stream.end();
+  const err=await read;assert.equal(err?.status,413);assert.equal(err.message,'Requests up to 100 KB. This file is larger than that.');
+  assert.ok(at!==null&&at<=BODY.json+10_000,`refused after ${at} bytes, within one chunk of the 100 KB limit`);
   await expectErr(await post(base,'/api/cure',{borrower:'BOR-01',period:'2026-Q3',pad:'x'.repeat(LIMITS.json)}),413,/^Requests up to 100 KB/);
   await expectErr(await fetch(base+'/api/cure',{method:'POST',body:'{not json'}),400,/not valid JSON/);
  }finally{s.close();}

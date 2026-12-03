@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {parseCSV} from './lib/csv.js';
 import {validateDocument} from './lib/documents.js';
-import {BODY,BODY_OPTS,HttpError,readBody,checkUpload,checkTextField} from './lib/limits.js';
+import {BODY,BODY_OPTS,HttpError,VERCEL_BODY_LIMIT,readBody,checkUpload,checkTextField} from './lib/limits.js';
 import {monitorCovenants,covenantColumnsError} from './lib/covenants.js';
 import {curePlan} from './lib/cure.js';
 import {recommendCovenants} from './lib/recommend.js';
@@ -59,7 +59,13 @@ export async function handleRequest(req,res){
   return send(404,{error:'Route not found'});
  }catch(error){
   // HttpError carries its own status (413 too large, 415 wrong type); anything else is a 400 with its message, never a stack.
-  const code=error instanceof HttpError?error.status:400;if(code===413)res.setHeader('Connection','close');send(code,{error:error.message});
+  const code=error instanceof HttpError?error.status:400;
+  // A 413 can arrive while the client is still sending. Closing at once makes Windows reset the connection before the
+  // client reads the message, so keep reading and discarding (nothing is stored) until the upload ends, then close;
+  // anything still sending after 30 s or past 3x Vercel's body limit is cut off.
+  if(code===413&&!req.readableEnded){let extra=0;const cut=()=>req.socket?.destroy();const t=setTimeout(cut,30_000);t.unref?.();
+   req.on('data',c=>{extra+=c.length;if(extra>3*VERCEL_BODY_LIMIT)cut();});req.once('end',()=>clearTimeout(t));req.once('close',()=>clearTimeout(t));req.resume();}
+  send(code,{error:error.message});
  }
 }
 export function createServer(){return http.createServer(handleRequest);}
