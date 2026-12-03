@@ -51,3 +51,12 @@ test('public statement uploads: the LlamaCloud notice and confirmation sit by th
  assert.match(landing,/<span id="stmtUp">the live site has no extraction key, so upload is switched off and saved extractions are shown<\/span>/);
  assert.match(landing,/if\(j\.llama_configured===true&&Number\.isInteger\(j\.max_pages\)\)/);
 });
+
+test('eye check on the page: its own label, sent apart from confirmations, and named in the result',()=>{
+ assert.match(page,/eyeMode\?`Checked on page \$\{it\.page\}`:'Cannot confirm'/);
+ assert.match(page,/const body=\{confirmed:\[\.\.\.S\.confirmed\],checked_on_page:\[\.\.\.S\.eye\],/);
+ assert.match(page,/of the values behind this result were checked by eye on the page\./);
+ assert.match(page,/Treat this result as a first look, and recheck those values against the signed statements before relying on it\./);
+ assert.match(page,/'Limits from the sample policy, not your loan agreement\.'/);
+ assert.match(page,/values checked by eye`:''\}\)`/,'the Designer hand-off carries the count');
+});

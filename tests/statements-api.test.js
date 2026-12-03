@@ -214,3 +214,26 @@ test('vercel.json serves /statements like /app and bundles the page',async()=>{
  assert.equal(v.headers[0].source,'/(.*)');
  assert.ok(fixtures.borrowers['BOR-09']);
 });
+
+test('your own statements: values checked by eye on their page let the covenant tests run, and the result says so and names its limits',async()=>{
+ const {s,base}=await start();
+ try{await withEnv({LLAMA_CLOUD_API_KEY:undefined},async()=>{
+  // The saved BOR-09 extraction reviewed as a borrower that is not in the sample data.
+  const as={saved:'BOR-09_2026-Q3',borrower_id:'UPLOAD',period:'2026-Q3'};
+  const first=await (await post(base,'/api/statements/confirm',as)).json();
+  const conf=allIds(first.items),eye=first.items.filter(i=>i.eye_checkable).map(i=>i.id);
+  assert.ok(eye.length>0&&eye.every(id=>!conf.includes(id)),'eye checks are offered only where a normal confirmation is not');
+  const without=await (await post(base,'/api/statements/confirm',{...as,confirmed:conf})).json();
+  assert.equal(without.blocked,true);assert.ok(without.blockers.some(b=>/mark it "Checked on page \d"/.test(b)));
+  const r=await (await post(base,'/api/statements/confirm',{...as,confirmed:conf,checked_on_page:eye})).json();
+  assert.equal(r.blocked,false,r.blockers.join(' | '));assert.ok(r.checked_on_page.length>0&&r.checked_on_page.every(id=>eye.includes(id)));
+  assert.deepEqual(r.limits_from,{source:'policy',limits:{max_leverage:'3.00',min_dscr:'1.20',min_fccr:'1.10',min_current_ratio:'1.25'}});
+  assert.equal(r.row.max_leverage,'3.00');assert.ok(r.engine&&r.statements_csv);
+  // Eye checks cannot stand in for anything else: a value with a confirmable citation still needs "Confirm".
+  const swapped=await (await post(base,'/api/statements/confirm',{...as,confirmed:[],checked_on_page:[...conf,...eye]})).json();
+  assert.equal(swapped.blocked,true);assert.ok(swapped.blockers.some(b=>/is not confirmed yet/.test(b)));
+  assert.equal((await post(base,'/api/statements/confirm',{...as,checked_on_page:['DROP TABLE']})).status,400);
+  // A borrower in the data keeps its own limits.
+  assert.deepEqual((await (await post(base,'/api/statements/confirm',{saved:'BOR-09_2026-Q3'})).json()).limits_from,{source:'csv',record_id:'COV-09-3'});
+ });}finally{s.close();}
+});

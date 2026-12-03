@@ -25,7 +25,7 @@ CovWatch checks private credit borrowers against their loan covenants each quart
 **Statements and covenant design**
 - Reads a borrower's financial-statement PDF with LlamaExtract: each line item, the page it came from and a confidence score. Our code does every calculation.
 - Visitors can read their own statements when the server has a LlamaCloud key. Uploads are capped at 6 pages and sent under a random name, after the visitor confirms the file isn't confidential. They are deleted from LlamaCloud as soon as they are read, and a daily cleanup removes any upload abandoned midway.
-- An analyst confirms each value before any covenant test runs. Nothing is auto-accepted. Values that fail a tie-out, or have no citation, can't be confirmed.
+- An analyst confirms each value before any covenant test runs. Nothing is auto-accepted. A value with quoted text, or one a tie-out backs, is confirmed. A value located on a page without quoted text, which no tie-out covers, can instead be checked by eye on that page ("Checked on page N"). The result then says how many values rest on such checks. Values that fail a tie-out, or have no citation, can't be used.
 - Tie-outs per quarter: the balance sheet balances, subtotals add up, and the computed figures match the borrower's covenant row.
 - A warning appears when two different line items cite the same spot on the page, which is how a figure read from the wrong line can show up.
 - Covenant Designer: reads a company's statements (CSV, or a PDF through the same review) and recommends a covenant package. Each limit leaves a cushion (default 25%), with a springing suggestion and draft term-sheet language.
@@ -72,7 +72,7 @@ All borrowers and figures are fictional.
 
 ## How we verified it
 
-- `npm test`: 142 automated tests. `python -m pytest opt/tests`: 16 tests for the cure model.
+- `npm test`: 144 automated tests. `python -m pytest opt/tests`: 16 tests for the cure model.
 - Invariance tests prove the covenant and cure answers are byte-identical to an earlier baseline, so later features didn't change them.
 - Every cure plan in the snapshot, and every plan from the live solver, is re-checked by the exact engine. Tests prove a plan one cent short is refused.
 - Reconciliation tests tie the call-prep page, the reporting counts and the statement fixtures back to their source figures to the cent. A second, simpler leverage and DSCR check is compared with the engine on every row.
@@ -86,7 +86,8 @@ All borrowers and figures are fictional.
 - **A tax figure read from the wrong line.** In one statement run, cash taxes were cited from the income-tax-expense line. The amounts were equal, so no tie-out caught it. The review screen now warns when two line items cite the same spot, which catches this case. A wrong line elsewhere on the page still depends on the analyst reading the citation.
 - **No real analyst has used the review screen.** Extraction has been tried only on clean, machine-made synthetic PDFs.
 - **The live upload path.** Statement upload is off on the live site until a LlamaCloud key is added there. With a key, a 3-page statement uses about 75 of the free plan's 10,000 monthly credits. When the credits run out, uploads pause with a message until the monthly reset. Deleting after reading and the cleanup of abandoned uploads were checked against the real LlamaCloud on 3 December 2026 (`scripts/live-check-statements.mjs`).
-- **Your own statements rarely reach covenant results.** The reader expects four quarterly columns of our line items. Values it locates on a page without quoted text can be confirmed only by tying out to a row in the sample data, so for a borrower outside it the covenant run usually stays blocked. Visitors can still review what was read. A policy upload (TXT or PDF) changes the cited definitions while each limit still comes from the data, stays in the browser tab, and switches cure plans off while it is in use. A live upload test is still to come.
+- **Your own statements lean on eye checks.** The reader expects four quarterly columns of our line items. For a borrower outside the sample data, values located on a page without quoted text have nothing to tie out to, so the analyst checks them by eye. In the BOR-09 sample, reviewed as an unknown borrower, that is 26 of the 36 values the covenant row uses. An eye check is weaker than quoted text or a tie-out, and it is how a figure read from the wrong line could slip through, so the result names how many values rest on it. Such borrowers are tested against the sample policy's limits, not their own agreement's.
+- **Policy uploads.** A policy upload (TXT or PDF) changes the cited definitions while each limit still comes from the data, stays in the browser tab, and switches cure plans off while it is in use. A live upload test is still to come.
 - **Browser-only notes.** Review notes and early-warning rules live in one browser. There are no accounts, no shared storage and no audit log.
 - **Cure plans are decision support, not legal determinations.** They count cash outlays only (no tax or time value) and use synthetic cure terms.
 - **Policy PDFs and OCR.** OCR reads English only, up to 10 scanned pages per upload within a 20-second budget; a longer scan should be uploaded as the covenant section alone. Tables, columns and headings run into sentences can come out garbled, which is why the text is shown for review. OCR has been tried only on clean synthetic scans, not on real faxed or skewed pages.

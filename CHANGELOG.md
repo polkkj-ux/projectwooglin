@@ -1,4 +1,19 @@
 
+## Checked on the page: eye checks for values with no tie-out (v20)
+
+A visitor's own statements can now reach covenant results. Before, a value LlamaExtract located on a page without quoted text could be confirmed only through a passing tie-out. For a borrower outside the sample data there is usually nothing to tie out to, so the covenant run stayed blocked.
+
+- **The rule** (`lib/statements.js` `computeStatement`): a location-only value that no tie-out covers can be checked by eye. The analyst opens the PDF at the cited page and ticks "Checked on page N" instead of "Confirm". A value whose tie-out fails can't be eye-checked, because the numbers disagree. A value with no page location, or no readable amount, can't be either. "Confirm" is unchanged: quoted text, or a passing tie-out.
+- **Kept apart:** `POST /api/statements/confirm` takes `checked_on_page` next to `confirmed`. An eye check never stands in for a value that can be confirmed normally. The response lists `checked_on_page`, the values the row rests on by eye, and `limits_from`: the borrower's CSV row, or the sample policy's limits for a borrower not in the data.
+- **On screen** (`/statements`):
+  - Eligible values show "Checked on page N" in place of "Confirm", with a grey note (not red, because nothing failed).
+  - The counter says how many values were checked by eye.
+  - The result opens with "N of the values behind this result were checked by eye on the page… Treat this result as a first look", and, for a borrower outside the data, "Limits from the sample policy, not your loan agreement", listing them.
+  - The link to a borrower page that doesn't exist is hidden.
+  - The Designer hand-off carries the eye-check count.
+- **Effect:** the saved BOR-09 and BOR-01 extractions, reviewed as an unknown borrower, now reach a covenant result, with 26 and 22 of their row's values checked by eye. For BOR-01 and BOR-09 under their own names nothing changes: every value the row uses is confirmable normally.
+- **Tests:** the location-only tests now cover eye checks (accepted where no tie-out applies; refused after a failed tie-out or without a location). Two new tests cover the API (your own statements reach a result naming eye checks and limits; eye checks can't replace confirmations) and the page. `npm test` 144/144. A browser run against a stand-in serving the real saved extraction: 26 values offered "Checked on page N", the result named 26 eye checks and the sample limits, at 1440 and 390 px with no console errors.
+
 ## Safeguards for public statement uploads (v19)
 
 Groundwork for adding a LlamaCloud key to the live site, so visitors can read their own statements. Without a key nothing changes: upload stays off and the saved extractions are shown.
