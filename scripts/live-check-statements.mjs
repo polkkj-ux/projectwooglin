@@ -1,12 +1,14 @@
 // One live check of the public statement-upload path against real LlamaCloud, run by a team member locally:
-//   node --env-file=.env scripts/live-check-statements.mjs
+//   node --env-file=.env scripts/live-check-statements.mjs            full check (one 3-page extraction, about 75 credits)
+//   node --env-file=.env scripts/live-check-statements.mjs --sweep    cleanup check only (an upload with no extraction job)
 // It uploads data/statements/BOR-09_2026-Q3.pdf (3 synthetic pages, about 75 LlamaCloud credits) through the same
 // server code the live site runs, then checks that the job and the file are gone from LlamaCloud, that the sealed
 // review copy confirms and runs the covenant tests, and that the cleanup sweep can read LlamaCloud's listings.
 // The key is never printed.
 import fs from 'node:fs/promises';
 import {createServer} from '../server.js';
-import {LLAMA_BASE,UPLOAD_PREFIX,sweepUploads} from '../lib/statements.js';
+import {randomUUID} from 'node:crypto';
+import {LLAMA_BASE,UPLOAD_PREFIX,sweepUploads,uploadFile} from '../lib/statements.js';
 
 const key=process.env.LLAMA_CLOUD_API_KEY;
 if(!key){console.error('Set LLAMA_CLOUD_API_KEY (for example in .env, then run with node --env-file=.env).');process.exit(2);}
@@ -14,6 +16,20 @@ let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const llama=async(path)=>{const u=new URL(path,LLAMA_BASE);if(process.env.LLAMA_CLOUD_PROJECT_ID)u.searchParams.set('project_id',process.env.LLAMA_CLOUD_PROJECT_ID);
  const r=await fetch(u,{headers:{Authorization:`Bearer ${key}`,accept:'application/json'}});return {status:r.status,body:r.ok?await r.json().catch(()=>null):null};};
 
+// --sweep: proves the cleanup understands LlamaCloud's file list. Uploads a tiny PDF under the public-upload prefix
+// with no extract job (an abandoned upload), sweeps with no age threshold, then asks LlamaCloud for that file.
+// Run it on a project with no live visitors: with no threshold, every covwatch-upload- file in it is deleted.
+if(process.argv.includes('--sweep')){
+ try{
+  const pdf=await fs.readFile(new URL('../tests/fixtures/policy-text.pdf',import.meta.url));
+  const id=await uploadFile(pdf,'sweep-check.pdf',{uploadName:`${UPLOAD_PREFIX}${randomUUID()}.pdf`});
+  const before=await llama(`/api/v1/beta/files/${id}`);ok(before.status===200,`abandoned test upload created (file GET answers ${before.status})`);
+  const r=await sweepUploads({olderThanMs:-5*60_000});
+  ok(r.files>=1&&r.failed===0,`sweep found and deleted ${r.files} abandoned upload(s), ${r.jobs} job(s), ${r.failed} failure(s)`);
+  const after=await llama(`/api/v1/beta/files/${id}`);ok(after.status===404,`LlamaCloud no longer has the test upload (file GET answers ${after.status})`);
+ }catch(e){ok(false,e.message);}
+ console.log(fails?`\n${fails} check(s) failed`:'\nCleanup check passed: the sweep reads LlamaCloud\'s file list and deletes abandoned uploads');process.exit(fails?1:0);
+}
 const s=createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${s.address().port}`;
 const post=(p,b)=>fetch(base+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>[r.status,await r.json()]);
 try{
