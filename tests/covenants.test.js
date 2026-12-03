@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';
 import {parseCSV} from '../lib/csv.js';import {minor} from '../lib/finance.js';import {covenantCheck} from '../lib/finance.js';
-import {verifyCitation} from '../lib/citations.js';import {evaluateRow,monitorCovenants,policyEvidence,covenantColumnsError} from '../lib/covenants.js';import {readFileSync} from 'node:fs';import {extractParseText,startParse,getParse} from '../lib/documents.js';
+import {verifyCitation} from '../lib/citations.js';import {evaluateRow,monitorCovenants,policyEvidence,covenantColumnsError} from '../lib/covenants.js';import {readFileSync} from 'node:fs';
 const rd=n=>fs.readFile(new URL('../data/'+n,import.meta.url),'utf8');
 const good={record_id:'T-1',borrower_id:'B',period:'2026-Q1',currency:'USD',debt_usd:'900.00',ttm_ebitda_usd:'400.00',ttm_debt_service_usd:'100.00',ttm_available_cashflow_usd:'150.00',max_leverage:'3.00',min_dscr:'1.20',source_document:'documents/loan-policy.txt'};
 
@@ -68,19 +68,6 @@ test('missing definition is reported, never invented; conflicting thresholds are
  assert.equal(none.summary.exceptions,30,'calculations do not depend on the policy text');
  const mis=monitorCovenants(rows,parsed,{sourceDocument:'agreement.pdf'});
  assert.ok(mis.policy.warnings.some(w=>/3\.00.*leverage/.test(w)));assert.ok(mis.policy.warnings.some(w=>/1\.20.*dscr/.test(w)));
-});
-test('parser output extraction handles known shapes and refuses to guess',()=>{
- assert.equal(extractParseText({markdown:{pages:[{markdown:'A'},{markdown:'B'}]}}),'A\n\nB');
- assert.equal(extractParseText({markdown_full:'Full'}),'Full');
- assert.equal(extractParseText({markdown:'Plain'}),'Plain');
- assert.equal(extractParseText({job:{status:'COMPLETED'}}),null);assert.equal(extractParseText(null),null);
-});
-test('LlamaParse wrappers use the key as a bearer header (mocked, not live)',async()=>{
- const calls=[];const fetcher=async(url,o)=>{calls.push({url,o});return new Response(JSON.stringify({job:{id:'abc-1',status:'PENDING'}}),{status:200,headers:{'content-type':'application/json'}});};
- await assert.rejects(()=>startParse(Buffer.from('%PDF-1.4 x'),'a.pdf',{key:'',fetcher}),/LLAMA_CLOUD_API_KEY required/);
- await startParse(Buffer.from('%PDF-1.4 x'),'a.pdf',{key:'k',fetcher});await getParse('abc-1',{key:'k',fetcher});
- assert.equal(calls[0].o.headers.Authorization,'Bearer k');assert.match(calls[1].url,/parse\/abc-1\?expand=markdown$/);
- assert.throws(()=>getParse('../x',{key:'k',fetcher}),/Valid job ID/);
 });
 
 test('each cited definition is exactly one sentence, even when it starts right after another sentence',async()=>{

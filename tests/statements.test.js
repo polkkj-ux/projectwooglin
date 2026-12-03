@@ -167,17 +167,22 @@ test('a location-only value that passes a tie-out can be confirmed, and names th
  assert.equal(first.blocked,true);assert.equal(final.blocked,false,final.blockers.join(' | '));
 });
 
-test('a location-only value that ties to nothing stays unconfirmable and blocks the row',()=>{
+test('a location-only value that ties to nothing cannot be confirmed; checked by eye on its page, it unblocks the row and is reported as such',()=>{
  // No CSV row for this borrower, so cash taxes (only checked against the CSV) tie to nothing.
  const job=mockJob('BOR-09',{mutate:(j,{m})=>{locOnly(m,'2026-Q3','cash_taxes');}});
  const {first,final}=twoStep('BOR-09',job,{csvRows:[]});
  const it=first.items.find(i=>i.id==='2026-Q3:cash_taxes');
  assert.equal(it.citation_kind,'location_only');assert.equal(it.confirmable,false);assert.deepEqual(it.tied_by,[]);
- assert.match(it.reason,/Located on page 3 \(no quoted text\) and it passes no tie-out, so it cannot be confirmed/);
- // Even if the client claims it was confirmed, the row stays blocked.
+ assert.equal(it.eye_checkable,true);
+ assert.match(it.reason,/Located on page 3 \(no quoted text\) and no tie-out covers it\. Open the PDF at page 3, check the value there, and mark it "Checked on page 3"\./);
+ // Even if the client claims it was confirmed, the row stays blocked: "confirmed" needs quoted text or a tie-out.
  const forced=computeStatement(normalizeExtraction(job),{borrower_id:'BOR-09',period:'2026-Q3',source_document:'x.pdf',...ctx,csvRows:[],confirmed:[...confirmableIds(first),'2026-Q3:cash_taxes']});
  for(const r of [final,forced]){assert.equal(r.blocked,true);assert.equal(r.row,null);
-  assert.ok(r.blockers.some(b=>/Cash taxes paid for 2026-Q3 is located on page 3 without quoted text and passes no tie-out/.test(b)),r.blockers.join(' | '));}
+  assert.ok(r.blockers.some(b=>/Cash taxes paid for 2026-Q3 is located on page 3 without quoted text and no tie-out covers it: check it on the page and mark it "Checked on page 3"\./.test(b)),r.blockers.join(' | '));}
+ // Checked by eye: the row builds, the result names that value, and the engine figures are those of the confirmed row.
+ const eye=computeStatement(normalizeExtraction(job),{borrower_id:'BOR-09',period:'2026-Q3',source_document:'x.pdf',...ctx,csvRows:[],confirmed:confirmableIds(first),eye_checked:['2026-Q3:cash_taxes']});
+ assert.equal(eye.blocked,false,eye.blockers.join(' | '));assert.deepEqual(eye.checked_on_page,['2026-Q3:cash_taxes']);assert.ok(eye.engine&&eye.statements_csv);
+ assert.deepEqual(final.checked_on_page,[],'nothing checked by eye, nothing reported');
  // The internal TTM-sum checks are not evidence: a location-only D&A value with no CSV row stays unconfirmable.
  const da=twoStep('BOR-09',mockJob('BOR-09',{mutate:(j,{m})=>{locOnly(m,'2026-Q1','depreciation_amortization');}}),{csvRows:[]}).first.items.find(i=>i.id==='2026-Q1:depreciation_amortization');
  assert.equal(da.confirmable,false);
@@ -186,7 +191,11 @@ test('a location-only value that ties to nothing stays unconfirmable and blocks 
 test('a location-only value whose tie-out fails cannot be confirmed, and the failed check is named',()=>{
  const job=mockJob('BOR-09',{mutate:(j,{q,m})=>{locOnly(m,'2026-Q3','capex');q('2026-Q3').capex='(9,500.00)';}});
  const {first}=twoStep('BOR-09',job);const it=first.items.find(i=>i.id==='2026-Q3:capex');
- assert.equal(it.confirmable,false);assert.match(it.reason,/passes no tie-out \(fails: ttm_\w+ matches the CSV row COV-09-3\)/);
+ assert.equal(it.confirmable,false);assert.equal(it.eye_checkable,false,'a failed tie-out means the numbers disagree: no eye check overrides it');
+ assert.match(it.reason,/fails a tie-out \(ttm_\w+ matches the CSV row COV-09-3\), so it cannot be confirmed or checked by eye/);
+ const forced=computeStatement(normalizeExtraction(job),{borrower_id:'BOR-09',period:'2026-Q3',source_document:'x.pdf',...ctx,confirmed:confirmableIds(first),eye_checked:['2026-Q3:capex']});
+ assert.equal(forced.blocked,true);assert.deepEqual(forced.checked_on_page,[]);
+ assert.ok(forced.blockers.some(b=>/Capital expenditures for 2026-Q3 was marked as checked on the page, but a tie-out it is part of fails; ignored\./.test(b)),forced.blockers.join(' | '));
  for(const id of ['csv:ttm_capex_usd','csv:ttm_available_cashflow_usd'])assert.equal(first.tieouts.find(t=>t.id===id).status,'fail',id);
  assert.equal(first.items.find(i=>i.id==='2026-Q2:capex').confirmable,true);
 });
@@ -195,4 +204,7 @@ test('a bare printed number is quoted source text; a missing citation still cann
  const items=reviewItems(normalizeExtraction(mockJob('BOR-09',{mutate:(j,{m})=>{m('2026-Q1').revenue.citation=[{page:1,matching_text:'1,175,902.80'}];m('2026-Q2').revenue.citation=[];}})));
  assert.equal(items.find(i=>i.id==='2026-Q1:revenue').citation_kind,'text');
  const none=items.find(i=>i.id==='2026-Q2:revenue');assert.equal(none.citation_kind,'none');assert.equal(none.confirmable,false);
+ // No page location, nothing to check by eye either.
+ const r=computeStatement(normalizeExtraction(mockJob('BOR-09',{mutate:(j,{m})=>{m('2026-Q2').revenue.citation=[];}})),{borrower_id:'BOR-09',period:'2026-Q3',source_document:'x.pdf',...ctx});
+ assert.equal(r.items.find(i=>i.id==='2026-Q2:revenue').eye_checkable,false);
 });

@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Covenant Monitor</title>
+<meta name="application-name" content="CovWatch">
+<title>CovWatch</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff) format('woff')}
@@ -797,12 +798,12 @@ mark.cite.flash{animation:flash 1.6s ease-out}
 <a class="skip" href="#main">Skip to content</a>
 <div class="app">
  <aside class="side" aria-label="Primary">
-  <a class="brand" href="#overview" aria-label="Covenant Monitor application, Portfolio Overview">
+  <a class="brand" href="#overview" aria-label="CovWatch application, Portfolio Overview">
    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#18263D" stroke="#2B3D59"/><path d="M6 11.5h18" stroke="#C4AE87" stroke-width="1.6" stroke-dasharray="3 2.2"/><path d="M6 21.5l5.2-3.4 4.4 1.6L24 13" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="13" r="2.2" fill="#FFFFFF"/></svg>
-   <span><b>Covenant Monitor</b><small>Private credit</small></span>
+   <span><b>CovWatch</b><small>Private credit</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="Sections"></nav>
-  <div class="side-foot"><b>Redhawk Builds 2026</b>Fictional, synthetic data. Not investment, credit or legal advice.<a class="home-link" href="/">About Covenant Monitor</a></div>
+  <div class="side-foot"><b>Redhawk Builds 2026</b>Fictional, synthetic data. Not investment, credit or legal advice.<a class="home-link" href="/">About CovWatch</a></div>
  </aside>
  <div class="main">
   <header class="top">
@@ -832,21 +833,22 @@ mark.cite.flash{animation:flash 1.6s ease-out}
   <section class="src" aria-labelledby="srcCsvH">
    <div class="src-h"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 10h16"/><path d="M10 10v9"/></svg>
     <div><h3 id="srcCsvH">Borrower financials</h3><p class="cur" id="srcCsv"></p></div></div>
-   <p class="help">A CSV with one row per borrower and quarter. Required columns: record_id, borrower_id, period (for example 2026-Q3), currency (USD), debt_usd, ttm_ebitda_usd, ttm_debt_service_usd, ttm_available_cashflow_usd, max_leverage, min_dscr. Optional: ttm_capex_usd, ttm_cash_taxes_usd, ttm_distributions_usd and min_fccr for fixed-charge coverage; current_assets_usd, current_liabilities_usd and min_current_ratio for the current ratio; revolver_commitment_usd and revolver_drawn_usd for springing tests. Optional reporting columns (tracked separately from covenants): financials_received_date, compliance_cert_received_date, and on Q1 rows annual_statements_received_date and statement_quality for the prior fiscal year. Maximum 4 MB.</p>
+   <p class="help">A CSV with one row per borrower and quarter. Required columns: record_id, borrower_id, period (for example 2026-Q3), currency (USD), debt_usd, ttm_ebitda_usd, ttm_debt_service_usd, ttm_available_cashflow_usd, max_leverage, min_dscr. Optional: ttm_capex_usd, ttm_cash_taxes_usd, ttm_distributions_usd and min_fccr for fixed-charge coverage; current_assets_usd, current_liabilities_usd and min_current_ratio for the current ratio; revolver_commitment_usd and revolver_drawn_usd for springing tests. Optional reporting columns (tracked separately from covenants): financials_received_date, compliance_cert_received_date, and on Q1 rows annual_statements_received_date and statement_quality for the prior fiscal year. Up to <span data-limit="text">1 MB</span>.</p>
    <button class="btn" type="button" id="pickCsv">Upload CSV</button>
    <input id="up" type="file" accept=".csv,text/csv" hidden>
   </section>
   <section class="src" aria-labelledby="srcPolH">
    <div class="src-h"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5"/><path d="M9.8 12.5h5.6"/><path d="M9.8 16h5.6"/></svg>
     <div><h3 id="srcPolH">Loan policy</h3><p class="cur" id="srcPol"></p></div></div>
-   <p class="help">A TXT file is read as-is and replaces both the sample policy and the team addendum. A PDF is sent to the LlamaParse document parser if the server has a key; on this public demo PDF parsing is switched off. You review the text before any test runs. Maximum 3 MB.</p>
+   <p class="help">A TXT file is read as-is and replaces both the sample policy and the team addendum. A PDF is read on this server: its text directly, and scanned pages with OCR (English, up to 10 scanned pages). Nothing is sent to an outside service. You review the text before any test runs. The uploaded policy supplies the definitions that results cite; each test’s limit still comes from the CSV, and a policy figure that differs is flagged for review. TXT up to <span data-limit="text">1 MB</span>; PDF up to <span data-limit="pdf">3 MB</span>.</p>
    <button class="btn" type="button" id="pickPol">Upload policy</button>
    <input id="upPol" type="file" accept=".txt,.pdf,text/plain,application/pdf" hidden>
   </section>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
   <section class="src" id="review" hidden aria-labelledby="revH">
    <h3 id="revH" style="margin:0;font-size:14px;color:var(--ink)">Review the extracted policy text</h3>
-   <p class="help">Compare this with the signed agreement. Parsers can misread tables and numbers. You can edit the text before running the tests.</p>
+   <p class="help">Compare this with the signed agreement. PDF text and OCR can misread tables and numbers. You can edit the text before running the tests.</p>
+   <p class="help" id="ocrNote" hidden></p>
    <label class="vh" for="polText">Extracted policy text</label><textarea id="polText"></textarea>
    <label class="chk" for="polOk"><input type="checkbox" id="polOk">I compared this text with the signed agreement, including every covenant definition and threshold. Until then it is not used.</label>
    <div class="row2"><button class="btn btn-primary" id="usePol" type="button" disabled>Run tests with this policy</button><button class="btn" id="cancelPol" type="button">Cancel</button></div>
@@ -1044,6 +1046,8 @@ const listJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1
 
 /* ---------- state ---------- */
 let data=null,asOf=null,periods=[],period=null,view='overview',returnView='overview',detailFor=null;
+// Deep links from the product page (post1 Task 6): a quarter asked for in the URL, and a jump to cure options once loaded.
+let wantPeriod=null,jumpAfterLoad=false;
 let sort={key:'status',dir:-1},search='',filter='all',rsearch='',chartKey=null,terms=null;
 let lastCsv=null,csvName=null,lastPolicy=null,polName=null,byKey=new Map(),borrowers=[],policyDoc=null;
 let loadState='loading',loadError='',rec=null;
@@ -1201,9 +1205,11 @@ function toast(t,bad){const el=$('toast');el.className='toast on'+(bad?' bad':''
 async function load(url,opts){
  const m=$('msg');m.className='msg';m.textContent=data?'Updating…':'';
  let j;
- try{const res=await fetch(url,opts);j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);}
+ try{const res=await fetch(url,opts);j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);}
  catch(e){if(!data){loadState='error';loadError=e.message;renderAll();}else{const t='Not applied: '+e.message+' The previous results are still shown.';m.className='msg err';m.textContent=t;toast(t,true);}return false;}
- ingest(j);m.textContent='';return true;
+ ingest(j);m.textContent='';
+ if(jumpAfterLoad){jumpAfterLoad=false;if(view==='detail')jumpTo('cureH');}
+ return true;
 }
 function ingest(j){
  data=j;loadState='ready';byKey=new Map();for(const r of j.results)byKey.set((r.borrower_id||'(missing)')+'|'+(r.period||'?'),r);
@@ -1212,6 +1218,7 @@ function ingest(j){
  const a=(j.assumptions||[]).find(t=>/as-of date/i.test(t));const m=a&&/(\d{4}-\d{2}-\d{2})/.exec(a);asOf=m?m[1]:null;
  if(!terms)terms=structuredClone(j.settings||DEFAULT_TERMS);
  if(!['borrower','status','change','headroom',...KEYS()].includes(sort.key))sort={key:'status',dir:-1};
+ if(wantPeriod&&periods.includes(wantPeriod))period=wantPeriod;wantPeriod=null;
  if(!period||!periods.includes(period)){const hist=periods.filter(p=>!isProj(p));period=(hist.length?hist:periods).at(-1)||null;}
  try{renderAll();}catch(e){console.error('Render error',e);$('page').replaceChildren(h('div',{class:'state',role:'alert'},icon('alert',22),h('div',null,h('h2',null,'This view could not be drawn'),h('p',null,e.message))));}
 }
@@ -1238,7 +1245,7 @@ function renderTop(){
  b.title=lastCsv?`Figures from ${csvName||'an uploaded file'}, taken as supplied and not verified.`:'Fictional borrowers and figures created for the Redhawk Builds exercise.';
 }
 function renderSources(){
- $('srcLine').textContent=lastCsv||lastPolicy?'Uploaded files replace the sample until you restore it.':'Using the bundled synthetic sample.';
+ $('srcLine').textContent=lastCsv||lastPolicy?'Uploaded files replace the sample in this browser tab until you restore it or reload. Nothing is saved on the server.':'Using the bundled synthetic sample. Uploads stay in this browser tab; nothing is saved on the server.';
  $('srcCsv').textContent=lastCsv?`${csvName||'Uploaded CSV'} (uploaded, not verified)`:'Bundled sample: loan_covenants_extended.csv, the organizer’s figures plus team-made FCCR, current-ratio and revolver columns (synthetic)';
  $('srcPol').textContent=lastPolicy?`${polName} (uploaded, reviewed by you)`:'Bundled sample: loan-policy.txt with the team-written covenant addendum (both fictional)';
  $('reset').hidden=!(lastCsv||lastPolicy);
@@ -1260,7 +1267,7 @@ function notices(){
  const note=(cls,ic,title,...body)=>h('div',{class:'note '+cls,role:cls==='bad'?'alert':null},icon(ic,17),h('div',null,h('b',null,title),...body));
  if(period&&isProj(period))out.push(note('warn','alert',`${plabel(period)} is a synthetic scenario, not reported results.`,`The quarter ends ${dlong(pend(period))}, after the ${dlong(asOf)} reporting date. Its figures are fictional illustrations included in the sample data. No forecasting method was used, so they are not a projection.`));
  if(data&&!asOf)out.push(note('warn','alert','Reporting date unavailable.','Quarters could not be checked against a reporting date, so none is marked as a synthetic scenario.'));
- if(lastPolicy)out.push(note('','info','The uploaded policy is not independently verified.',`Definitions come from “${polName}”${/\.pdf$/i.test(polName||'')?' as extracted by a document parser':''} and reviewed by you.`));
+ if(lastPolicy)out.push(note('','info','The uploaded policy is not independently verified.',`Definitions come from “${polName}”${/\.pdf$/i.test(polName||'')?' as read from the PDF (directly or by OCR)':''} and reviewed by you.`));
  const w=data?.policy?.warnings||[];
  if(w.length)out.push(note('bad','alert','Policy checks need attention',h('ul',null,w.map(t=>h('li',null,t)))));
  if(S&&(S.error||S.nodata||S.unev))out.push(note('warn','alert','Some borrowers could not be fully tested this quarter.',`${S.error} with a data error, ${S.nodata} without a report, ${S.unev} with a test that could not be calculated. None is treated as passing. Details are under Covenant Analysis.`));
@@ -1913,6 +1920,7 @@ function cureBody(j,b,body){
  const src=j.source==='snapshot'?`Solved offline with Gurobi ${j.gurobi_version||'(version not recorded)'} at ${stamp(j.solved_at)}`:`Solved live with Gurobi ${j.gurobi_version||''} at ${stamp(j.solved_at)}`;
  const out=[h('p',{class:'cx-src'},icon(j.source==='snapshot'?'doc':'check',15),src,j.terms?.overridden?.length?h('span',{class:'tag'},'What-if terms'):null)];
  if(j.live_solver)out.push(cureForm(j,b,body));
+ else out.push(h('p',{class:'muted cx-note'},'Served from a saved snapshot; this site does not re-solve. If you change covenant terms, the exact engine re-checks these saved plans under the new terms.'));
  const cheapest=j.options.find(o=>o.key==='cheapest');
  out.push(cheapest&&cheapest.status==='no_cure'?noCureCard(cheapest,j):h('div',{class:'cx-grid'},j.options.map(o=>cureCard(o,j))));
  if(j.dropped?.length)out.push(h('p',{class:'foot',style:'margin:0'},`${j.dropped.length===1?'One solver plan':j.dropped.length+' solver plans'} failed the exact re-check and ${j.dropped.length===1?'is':'are'} not shown.`));
@@ -2046,36 +2054,34 @@ function renderDesign(page){
  if(handoff&&typeof handoff.csv==='string'&&handoff.csv.trim()){designInput.csv=handoff.csv;designInput.company=String(handoff.company||'').slice(0,100);rec=null;designMsg={t:`Confirmed line items from ${handoff.source||'the statements review'} loaded. Every value was confirmed against its citation on the Statements page.`,cls:'okmsg'};}else handoff=null;
  const dmsg=h('div',{class:'msg'+(designMsg.cls?' '+designMsg.cls:''),id:'dmsg',role:'status','aria-live':'polite'},designMsg.t);
  const say=(t,cls)=>{designMsg={t,cls:cls||''};dmsg.className='msg'+(cls?' '+cls:'');dmsg.textContent=t;};
+ const umsg=h('p',{class:'msg',id:'umsg',role:'status','aria-live':'polite',hidden:true});
+ const usay=(t,cls)=>{umsg.hidden=!t;umsg.className='msg'+(cls?' '+cls:'');umsg.textContent=t;};
  const ta=h('textarea',{id:'stText',spellcheck:'false',placeholder:'line_item,amount_usd\nEBITDA,700000.00\nTotal debt,2000000.00\nInterest expense,110000.00',oninput:e=>{designInput.csv=e.target.value;}});ta.value=designInput.csv;
  const co=h('input',{id:'stCo',class:'in',type:'text',maxlength:'100',autocomplete:'off',value:designInput.company,oninput:e=>{designInput.company=e.target.value;}});
  const out=h('div',{id:'recOut'});
  const cushOut=h('div',{class:'cush num',id:'cushOut','aria-hidden':'true'},designInput.cushion+'%');
  const range=h('input',{id:'cush',type:'range',min:'5',max:'50',step:'1',value:String(designInput.cushion),'aria-valuetext':designInput.cushion+' percent',oninput:e=>{designInput.cushion=Number(e.target.value);cushOut.textContent=e.target.value+'%';e.target.setAttribute('aria-valuetext',e.target.value+' percent');},onchange:()=>{if(rec)recommend();}});
- const file=h('input',{id:'stUp',type:'file',accept:'.csv,text/csv,.txt,text/plain,.pdf,application/pdf',hidden:true,onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(/\.pdf$/i.test(f.name)){ // A PDF is read by LlamaExtract and reviewed on /statements; confirmed line items come back here.
-   if(f.size>5*1024*1024)return say('PDF too large (5 MB max).','err');say('Sending the PDF to the statements review…');
-   try{const base64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(f);});
-    const res=await fetch('/api/statements/extract',post({filename:f.name,base64}));const j=await res.json();
-    if(res.status===503){location.href='/statements?for=design';return;}if(!res.ok)throw Error(j.error||res.statusText);
-    location.href=`/statements?job=${encodeURIComponent(j.job_id)}&name=${encodeURIComponent(f.name)}&for=design`;}
-   catch(err){say('Could not start the PDF review: '+err.message,'err');}return;}
-  if(f.size>1_000_000)return say('File too large (1 MB max).','err');
-  if(/\.(xlsx?|docx?)$/i.test(f.name))return say('Save the statements as a CSV first (in Excel: File, Save As, CSV).','err');
-  const t=await f.text();if(!t.trim())return say(`“${f.name}” is empty.`,'err');
+ const file=h('input',{id:'stUp',type:'file',accept:'.csv,text/csv,.txt,text/plain,.pdf,application/pdf',hidden:true,onchange:async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;usay('');
+  if(!f.size)return usay(`“${f.name}” is empty.`,'err');
+  if(/\.pdf$/i.test(f.name)){ // A PDF is read on /statements, behind the same LlamaCloud notice and confirmation as every statement upload;
+   usay('Opening the statements review. Choose the PDF there; confirmed line items come back here.');location.href='/statements?for=design';return;}
+  if(f.size>UPLOAD_LIMITS.text)return usay(`Statement files up to ${fmtSize(UPLOAD_LIMITS.text)} as CSV or TXT. This file is ${fmtSize(f.size)}.`,'err');
+  if(/\.(xlsx?|docx?)$/i.test(f.name))return usay('Save the statements as a CSV first (in Excel: File, Save As, CSV).','err');
+  const t=await f.text();if(!t.trim())return usay(`“${f.name}” is empty.`,'err');
   designInput.csv=t;ta.value=t;if(!designInput.company){designInput.company=f.name.replace(/\.[^.]+$/,'').slice(0,100);co.value=designInput.company;}say(`Loaded “${f.name}”.`,'okmsg');recommend();}});
  async function recommend(){
   if(!designInput.csv.trim())return say('Load or paste statement lines first.','err');
   say('Calculating…');
-  try{const res=await fetch('/api/recommend',post({csv:designInput.csv,cushion_pct:designInput.cushion,company:designInput.company.trim()||null}));const j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);
+  try{const res=await fetch('/api/recommend',post({csv:designInput.csv,cushion_pct:designInput.cushion,company:designInput.company.trim()||null}));const j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);
    rec=j;say('');out.replaceChildren(...recView(j));}
   catch(e){say('Could not recommend covenants: '+e.message,'err');}
  }
  page.replaceChildren(pageHead(TITLES.design,'Load a company’s financial statements and get a recommended covenant package: which tests to include, at what level, and whether each should be maintenance or springing. Every figure is calculated by the backend from the lines you supply.'),
   h('div',{class:'dz'},
    h('section',{class:'panel','aria-labelledby':'dz1'},h('div',{class:'panel-h'},icon('table',17),h('h3',{id:'dz1'},'Financial statements')),
-    h('div',{class:'panel-b dzb'},h('p',{class:'muted',style:'margin:0;font-size:13px'},'A CSV with two columns, line_item and amount_usd: trailing-twelve-month income and cash-flow lines, period-end balance-sheet lines. Parentheses or minus signs for outflows are fine.'),
+    h('div',{class:'panel-b dzb'},h('p',{class:'muted',style:'margin:0;font-size:13px'},'A CSV with two columns, line_item and amount_usd: trailing-twelve-month income and cash-flow lines, period-end balance-sheet lines. Parentheses or minus signs for outflows are fine. CSV or TXT up to '+fmtSize(UPLOAD_LIMITS.text)+'; a statements PDF up to '+fmtSize(UPLOAD_LIMITS.pdf)+'.'),
      h('div',{class:'row2',style:'margin:0'},h('button',{class:'btn',type:'button',id:'stSample',onclick:async()=>{say('Loading sample…');try{const r=await fetch('/api/recommend/sample');const j=await r.json();if(!r.ok)throw Error(j.error||r.statusText);designInput.csv=j.csv;ta.value=j.csv;designInput.company='Miami Valley Fabrication Co. (fictional)';co.value=designInput.company;say('Sample statements loaded. These are fictional figures made by the team.','okmsg');recommend();}catch(e){say('Could not load the sample: '+e.message,'err');}}},'Use sample statements'),
-      h('button',{class:'btn',type:'button',onclick:()=>file.click()},'Upload statements (CSV or PDF)'),file),
+      h('button',{class:'btn',type:'button',onclick:()=>file.click()},'Upload statements (CSV or PDF)'),file),umsg,
      h('div',null,h('label',{class:'fl',for:'stCo'},'Company name (optional)'),co),
      h('div',null,h('label',{class:'fl',for:'stText'},'Statement lines (you can edit these)'),ta))),
    h('section',{class:'panel','aria-labelledby':'dz2'},h('div',{class:'panel-h'},icon('sliders',17),h('h3',{id:'dz2'},'Cushion')),
@@ -2124,7 +2130,7 @@ function renderMethod(page){
  const p=t=>h('p',null,t);
  const toc=[['covenant','What a covenant is'],['leverage','Leverage'],['dscr','Debt-service coverage'],['fccr','Fixed-charge coverage'],['current','Current ratio'],['springing','Springing covenants'],['headroom','Headroom'],['results','Test results'],['status','Borrower statuses'],['attention','Borrowers requiring attention'],['rules','Monitoring rules'],['review','Review notes and export'],['designer','Covenant Designer'],['scenario','Quarters after the reporting date'],['limits','What this tool does not decide'],['numbers','Where the numbers come from'],['assumptions','Assumptions']];
  const dd=(t,d)=>[h('dt',null,t),h('dd',null,d)];
- page.replaceChildren(pageHead(TITLES.method,'How Covenant Monitor tests borrowers, and how to read the results.'),
+ page.replaceChildren(pageHead(TITLES.method,'How CovWatch tests borrowers, and how to read the results.'),
   h('div',{class:'doc-layout'},h('nav',{class:'toc','aria-label':'On this page'},toc.map(([id,t])=>h('a',{href:'#m-'+id,onclick:e=>{e.preventDefault();$('m-'+id).scrollIntoView({behavior:'smooth',block:'start'});}},t))),
    h('div',{class:'article'},
     sec('covenant','What a covenant is',p('A covenant is a promise in a loan agreement that the borrower will keep certain financial ratios within agreed limits. Lenders test them every quarter. A failed test is an early warning: it tells the lender to look closer, talk to the borrower and check the agreement.')),
@@ -2270,7 +2276,7 @@ const rtermsCustom=T=>JSON.stringify(T||rterms)!==JSON.stringify(DEFAULT_RTERMS)
 const repReady=()=>!!(rep&&repFor&&repFor.csv===lastCsv&&repFor.rt===JSON.stringify(rterms));
 async function requestRep(csv,T){
  const custom=rtermsCustom(T),body={};if(csv)body.csv=csv;if(custom)body.reporting_settings=T;
- const res=await fetch('/api/reporting',csv||custom?post(body):undefined);const j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);return j;
+ const res=await fetch('/api/reporting',csv||custom?post(body):undefined);const j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);return j;
 }
 function flushRep(){const w=repWaiters;repWaiters=[];for(const f of w){try{f();}catch(e){console.error('Reporting render error',e);}}}
 function startRep(){
@@ -2421,7 +2427,7 @@ function cpRequest(b,p){
 }
 async function fetchCallPrep(req){
  try{const res=await fetch(req.custom?'/api/callprep':`/api/callprep?borrower=${encodeURIComponent(req.body.borrower)}&period=${encodeURIComponent(req.body.period)}`,req.custom?post(req.body):undefined);
-  const j=await res.json();return res.ok?j:{error:j.error||res.statusText};}
+  const j=await readJSON(res);return res.ok?j:{error:j.error||res.statusText};}
  catch(e){return {error:`The server could not be reached (${e.message}).`};}
 }
 function renderCallPrep(page){
@@ -2495,25 +2501,31 @@ function cpSheet(j,b){
 
 /* ---------- uploads (all-or-nothing) ---------- */
 const post=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+// A response as JSON. A non-JSON error (for example Vercel's own 413 page) becomes a readable message.
+async function readJSON(res){try{return await res.json();}catch{return {error:res.status===413?'The file is too large for the server.':`The server returned HTTP ${res.status}.`};}}
+// Upload limits, copied from lib/limits.js LIMITS (tests/limits.test.js fails if they drift).
+const UPLOAD_LIMITS={text:1_000_000,pdf:3_000_000};
+const fmtSize=n=>n<1_000_000?`${Math.ceil(n/1_000)} KB`:`${Math.ceil(n/10_000)/100} MB`;
+document.querySelectorAll('[data-limit]').forEach(e=>{const n=UPLOAD_LIMITS[e.dataset.limit];if(n)e.textContent=fmtSize(n);});
 async function run(){if(!lastCsv&&!lastPolicy&&(!terms||sameTerms(terms,DEFAULT_TERMS)))return load('/api/covenants');const b={};if(terms)b.settings=terms;if(lastCsv)b.csv=lastCsv;if(lastPolicy){b.policy=lastPolicy;b.policy_name=polName;}return load('/api/covenants',post(b));}
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
 function err(t){const m=$('msg');m.className='msg err';m.textContent=t;}
 function okMsg(t){const m=$('msg');m.className='msg okmsg';m.textContent=t;}
 $('pickCsv').onclick=()=>$('up').click();$('pickPol').onclick=()=>$('upPol').click();
-$('up').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>4_000_000)return err('File too large (4 MB max). Nothing was changed.');
+$('up').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>UPLOAD_LIMITS.text)return err(`CSV files up to ${fmtSize(UPLOAD_LIMITS.text)}. This file is ${fmtSize(f.size)}. Nothing was changed.`);
  const text=await f.text();if(!text.trim())return err(`“${f.name}” is empty. Nothing was changed.`);
  const prev=[lastCsv,csvName];lastCsv=text;csvName=f.name;
  if(await run()){const bad=data.results.filter(r=>r.status==='invalid').length;okMsg(`Loaded ${data.results.length} row${data.results.length===1?'':'s'} for ${borrowers.length} borrower${borrowers.length===1?'':'s'} from “${f.name}”.`+(bad?` ${bad} row${bad===1?'':'s'} could not be read; see Covenant Analysis.`:''));}
  else [lastCsv,csvName]=prev;};
 $('upPol').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('msg');
- if(f.size>3_000_000)return err('Policy file too large (3 MB max).');
+ if(!/\.(txt|pdf)$/i.test(f.name))return err('Use a PDF or TXT policy.');
+ if(!f.size)return err(`“${f.name}” is empty.`);
+ {const pdf=/\.pdf$/i.test(f.name),max=pdf?UPLOAD_LIMITS.pdf:UPLOAD_LIMITS.text;if(f.size>max)return err(`${pdf?'Policy PDFs':'Policy text files'} up to ${fmtSize(max)}. This file is ${fmtSize(f.size)}.`);}
  if(!/^[A-Za-z0-9_. -]{1,100}$/.test(f.name))return err('Rename the file using letters, numbers, spaces, dots, dashes or underscores.');
- m.className='msg';m.textContent=/\.pdf$/i.test(f.name)?'Sending the PDF to the document parser…':'Reading the policy…';
- try{let res=await fetch('/api/policy/parse',post({filename:f.name,base64:b64(await f.arrayBuffer())}));let j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);
-  const jobId=j.job_id;
-  for(let i=0;j.status==='pending';i++){if(i>60)throw Error('The parser is taking too long. Try again later.');m.textContent='Parsing… ('+(i+1)+')';await new Promise(r=>setTimeout(r,2000));res=await fetch('/api/policy/parse/'+encodeURIComponent(jobId));j=await res.json();if(!res.ok)throw Error(j.error||res.statusText);}
+ m.className='msg';m.textContent=/\.pdf$/i.test(f.name)?'Reading the PDF… scanned pages take a few seconds each.':'Reading the policy…';
+ try{let res=await fetch('/api/policy/parse',post({filename:f.name,base64:b64(await f.arrayBuffer())}));let j=await readJSON(res);if(!res.ok)throw Error(j.error||res.statusText);
   if(j.status!=='completed')throw Error(j.error||'Parsing failed.');
-  $('polText').value=j.text;$('polOk').checked=false;$('usePol').disabled=true;$('review').hidden=false;$('review').dataset.name=f.name;m.textContent='';$('polText').focus();
+  $('polText').value=j.text;{const o=$('ocrNote'),n=j.ocr_pages||[];o.hidden=!n.length;o.textContent=n.length?`${n.length===1?'Page':'Pages'} ${n.join(', ')} ${n.length===1?'was a scanned image':'were scanned images'}, read by OCR (lowest confidence ${j.ocr_confidence}%). Check every number and definition against the signed agreement.`:'';}$('polOk').checked=false;$('usePol').disabled=true;$('review').hidden=false;$('review').dataset.name=f.name;m.textContent='';$('polText').focus();
  }catch(x){err('Could not read policy: '+x.message);}};
 $('cancelPol').onclick=()=>{$('review').hidden=true;};
 $('polOk').onchange=e=>{$('usePol').disabled=!e.target.checked;};
@@ -2528,6 +2540,12 @@ $('sources').addEventListener('click',e=>{if(e.target===$('sources'))$('sources'
 /* ---------- routing ---------- */
 function route(first){
  let hsh=location.hash.slice(1);if(hsh==='how')hsh='method';
+ // #cure-BOR-09 opens the borrower and jumps to its cure options; a borrower or call-prep link may end in /2026-Q2
+ // to choose the quarter. The address is then rewritten to the plain #borrower-… or #callprep-… form.
+ let jumpCure=false;if(hsh.startsWith('cure-')){hsh='borrower-'+hsh.slice(5);jumpCure=true;}
+ const dq=/^(borrower|callprep)-(.+)\/(\d{4}-Q[1-4])$/.exec(hsh);if(dq){hsh=dq[1]+'-'+dq[2];if(periods.includes(dq[3]))period=dq[3];else wantPeriod=dq[3];}
+ if(jumpCure||dq)history.replaceState(null,'','#'+hsh);
+ if(jumpCure){if(first||!data)jumpAfterLoad=true;else pendingJump='cure';}
  if(hsh.startsWith('callprep-')){if(view!=='detail'&&view!=='callprep')returnView=LISTS.includes(view)?view:'borrowers';let id;try{id=decodeURIComponent(hsh.slice(9));}catch(e){id='';}detailFor=id;view='callprep';}
  else if(hsh.startsWith('borrower-')){if(view!=='detail'&&view!=='callprep'){returnView=LISTS.includes(view)?view:'borrowers';chartKey=null;}let id;try{id=decodeURIComponent(hsh.slice(9));}catch(e){id='';}if(id!==detailFor)chartKey=null;detailFor=id;view='detail';}
  else{detailFor=null;view=VIEWS.includes(hsh)?hsh:'overview';}

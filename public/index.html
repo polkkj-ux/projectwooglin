@@ -6,8 +6,9 @@
 document.documentElement.className='js';
 </script>
 <meta name="color-scheme" content="light">
-<meta name="description" content="Covenant Monitor tracks private credit borrowers against their financial covenants, quantifies how far each one is from compliance, and links every finding to its source. A Redhawk Builds 2026 prototype on synthetic data.">
-<title>Covenant Monitor | Private Credit Intelligence</title>
+<meta name="application-name" content="CovWatch">
+<meta name="description" content="CovWatch tracks private credit borrowers against their financial covenants, quantifies how far each one is from compliance, and links every finding to its source. A Redhawk Builds 2026 prototype on synthetic data.">
+<title>CovWatch | Private Credit Intelligence</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/newsreader-display-300.woff" as="font" type="font/woff" crossorigin>
 <style>
@@ -96,6 +97,19 @@ a{color:inherit}
 .hero-shot figcaption{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:var(--ink-3)}
 
 /* section scaffolding */
+/* Guided first visit (post1 Task 6): hero video link, the 30-second path, the workflow video */
+.demo-note i{align-self:flex-start;margin-top:7px} /* first line, also when the caption wraps */
+.demo-note a{color:var(--champagne);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;white-space:nowrap}
+.path-in{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 32px}
+.path-h{margin:0;font-size:14px;font-weight:500;color:var(--ink-3)}
+.path ul{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0;padding:0;list-style:none;font-size:15.5px;line-height:1.5}
+.video{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--deep);box-shadow:0 0 0 1px var(--d-rule)}
+.video iframe,.video-play,.video-play img{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-play{display:grid;place-items:center;margin:0;padding:0;background:none;cursor:pointer}
+.video-play img{object-fit:cover;object-position:top left;opacity:.5}
+.video-btn{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--champagne);color:var(--midnight);transition:background .2s ease}
+.video-play:hover .video-btn{background:var(--champagne-hi)}
+.video-play:focus-visible{outline:2px solid var(--champagne);outline-offset:-4px}
 .sec{padding:clamp(80px,10vw,144px) 0}
 .h-display{margin:0;font:300 clamp(34px,3.9vw,56px)/1.06 var(--display);letter-spacing:-.014em;color:var(--ink)}
 .dark .h-display{color:var(--d-ink)}
@@ -271,6 +285,7 @@ html.js .step-media{display:none}
  .caps-head .intro{grid-column:1/-1}
 }
 @media (max-width:600px){
+ .path ul{flex-direction:column;gap:12px}
  body{font-size:16px}
  .lede{font-size:17px}
  .ctas .btn{flex:1 1 auto}
@@ -288,9 +303,9 @@ html.js .step-media{display:none}
 
 <header class="nav" id="nav">
  <div class="wrap nav-in">
-  <a class="brand" href="/" aria-label="Covenant Monitor home">
+  <a class="brand" href="/" aria-label="CovWatch home">
    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#18263D" stroke="#2B3D59"/><path d="M6 11.5h18" stroke="#C4AE87" stroke-width="1.6" stroke-dasharray="3 2.2"/><path d="M6 21.5l5.2-3.4 4.4 1.6L24 13" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="13" r="2.2" fill="#FFFFFF"/></svg>
-   Covenant Monitor
+   CovWatch
   </a>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="links">Menu<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
   <nav class="links" id="links" aria-label="Primary">
@@ -314,7 +329,7 @@ html.js .step-media{display:none}
    <div class="hero-side">
     <p class="lede">Monitor financial covenants, identify deteriorating credit performance, and verify every finding against its source.</p>
     <div class="ctas"><a class="btn btn-primary" href="/app">Explore Live Demo</a><a class="btn btn-quiet" href="#how-it-works">How It Works</a></div>
-    <p class="demo-note"><i aria-hidden="true"></i>Interactive demonstration · Synthetic financial data</p>
+    <p class="demo-note"><i aria-hidden="true"></i><span>Interactive demonstration · Synthetic financial data · <a href="#workflow-video"><span aria-hidden="true">▶ </span>Watch the demo</a></span></p>
    </div>
   </div>
   <figure class="hero-shot">
@@ -325,6 +340,18 @@ html.js .step-media{display:none}
   </figure>
  </div>
 </section>
+
+<nav class="path" aria-labelledby="pathH">
+ <div class="wrap path-in">
+  <p class="path-h" id="pathH">The 30-second path</p>
+  <ul>
+   <li><a class="tlink" href="/app#borrower-BOR-01">BOR-01: <span data-k="short">$12,000</span> short of its DSCR minimum</a></li>
+   <li><a class="tlink" href="/app#cure-BOR-09/2026-Q3">BOR-09: the cheapest cure plan</a></li>
+   <li><a class="tlink" href="/app#callprep-BOR-03/2026-Q2">BOR-03: the one-page call prep</a></li>
+   <li><a class="tlink" href="#capabilities">See all eight features <span aria-hidden="true">↓</span></a></li>
+  </ul>
+ </div>
+</nav>
 
 <section class="sec platform" id="platform" aria-labelledby="platH">
  <div class="wrap">
@@ -339,7 +366,7 @@ html.js .step-media{display:none}
   <div class="flow">
    <div class="g flow-head">
     <h2 class="h-display">From financial data to a clearer credit decision.</h2>
-    <p>Covenant Monitor reads quarterly borrower figures and the loan policy, then answers three questions in order.</p>
+    <p>CovWatch reads quarterly borrower figures and the loan policy, then answers three questions in order.</p>
    </div>
    <ol class="track">
     <li class="cap">
@@ -435,7 +462,7 @@ html.js .step-media{display:none}
       <dt>Calculation</dt><dd><span data-k="cf">$300,000</span> ÷ <span data-k="ds">$260,000</span> = <span data-k="dscr_exact">1.1538</span></dd>
       <dt>Source</dt><dd>documents/loan-policy.txt<span class="sub">Characters <span data-k="dscr_pos">101–211</span></span></dd>
      </dl>
-     <p class="note">Covenant Monitor flags potential breaches for an analyst to review. Whether a contractual default has occurred depends on the full agreement, cure periods and the lender’s decisions, which the tool does not assess.</p>
+     <p class="note">CovWatch flags potential breaches for an analyst to review. Whether a contractual default has occurred depends on the full agreement, cure periods and the lender’s decisions, which the tool does not assess.</p>
      <div class="step-media">
       <div class="pair">
        <figure class="shot"><img src="/assets/s2b.webp" srcset="/assets/s2b.webp 388w, /assets/s2b@2x.webp 776w" sizes="(min-width:600px) 390px, 100vw" width="388" height="456" loading="lazy" alt="BOR-01 debt-service coverage in the covenant status table: fail, 1.15x against a 1.20x minimum, $12,000 short, 3.8% past the limit; 1.23x in Q2 2026; to comply, raise cash flow by $12,000.00 to $312,000.00."></figure>
@@ -483,11 +510,28 @@ html.js .step-media{display:none}
  </div>
 </section>
 
+<section class="sec dark" style="background:var(--midnight)" id="workflow-video" aria-labelledby="videoH">
+ <div class="wrap">
+  <div class="g trust-head">
+   <h2 class="h-display" id="videoH">Watch the full workflow.</h2>
+   <p class="intro">The hackathon demo, recorded on this same synthetic dataset when the app was called Covenant Monitor.</p>
+  </div>
+  <!-- Nothing loads from YouTube until the visitor presses play: the thumbnail is our own screenshot. -->
+  <div class="video" id="video">
+   <button class="video-play" type="button" aria-label="Play the demo video. This loads the YouTube player.">
+    <img src="/assets/s1.webp" srcset="/assets/s1.webp 994w, /assets/s1@2x.webp 1988w" sizes="(min-width:1368px) 1240px, calc(100vw - 2 * clamp(20px, 4.5vw, 64px))" width="994" height="584" loading="lazy" alt="">
+    <span class="video-btn" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
+   </button>
+   <noscript><a href="https://youtu.be/X_AlI08GCNU">Watch the demo on YouTube</a></noscript>
+  </div>
+ </div>
+</section>
+
 <section class="sec caps" id="capabilities" aria-labelledby="capsH">
  <div class="wrap">
   <div class="g caps-head">
    <h2 class="h-display" id="capsH">From the term sheet to the client call.</h2>
-   <p class="intro">The challenge asks for one of three covenant checks, with no interface required. Covenant Monitor runs all three, then follows the rest of the credit cycle. Cure terms, reporting dates, the covenant addendum and the statement PDFs are synthetic.</p>
+   <p class="intro">The challenge asks for one of three covenant checks, with no interface required. CovWatch runs all three, then follows the rest of the credit cycle. Cure terms, reporting dates, the covenant addendum and the statement PDFs are synthetic.</p>
   </div>
 
   <div class="story-g" id="capsG">
@@ -526,7 +570,7 @@ html.js .step-media{display:none}
     <li class="step" id="cap-3" data-step="3">
      <span class="step-n" aria-hidden="true">3</span>
      <h3>Read the statements</h3>
-     <p>Each line item in a borrower’s statements PDF comes back with its page and, where available, its quoted text. Our code calculates, the analyst confirms; nothing is auto-accepted. Some values have a page location but no quoted text, and those can be confirmed only through a passing tie-out. A separate check compares a compliance certificate’s certified ratios with the engine’s. The statement PDFs are synthetic, and the live site has no extraction key, so upload is switched off and saved extractions are shown.</p>
+     <p>Each line item in a borrower’s statements PDF comes back with its page and, where available, its quoted text. Our code calculates, the analyst confirms; nothing is auto-accepted. Some values have a page location but no quoted text, and those can be confirmed only through a passing tie-out. A separate check compares a compliance certificate’s certified ratios with the engine’s. The statement PDFs are synthetic, and <span id="stmtUp">the live site has no extraction key, so upload is switched off and saved extractions are shown</span>.</p>
      <dl class="figs">
       <dt>BOR-09 statements, Q3 2026</dt><dd><span data-k="st9_n">96</span> values<span class="sub"><span data-k="st9_loc">60</span> with a page location only</span></dd>
       <dt>BOR-01 statements, Q3 2026</dt><dd><span data-k="st1_n">104</span> values<span class="sub"><span data-k="st1_loc">64</span> with a page location only</span></dd>
@@ -545,7 +589,7 @@ html.js .step-media{display:none}
       <dt>BOR-09 cheapest cure, Q3 2026</dt><dd><span data-k="cure9_total">$78,333.34</span><span class="sub" data-k="cure9_act">Sell Division A; sponsor contributes $68,333.34</span></dd>
       <dt>BOR-07, Q3 2026</dt><dd class="bad">No cure within the agreement<span class="sub">Smallest waiver: a <span data-k="cure7_cr">1.21x</span> minimum current ratio</span></dd>
      </dl>
-     <a class="tlink" href="/app#borrower-BOR-09">Open BOR-09’s cure options</a>
+     <a class="tlink" href="/app#cure-BOR-09/2026-Q3">Open BOR-09’s cure options</a>
      <div class="step-media">
       <figure class="shot"><img src="/assets/cap-cure.webp" srcset="/assets/cap-cure.webp 620w, /assets/cap-cure@2x.webp 1240w" sizes="100vw" width="620" height="467" loading="lazy" alt="Cure options for BOR-09, Q3 2026, on synthetic cure terms. Cheapest cure, verified by exact engine: sell Division A and the sponsor contributes $68,333.34, total cost $78,333.34; leverage after 2.9999x against a 3.00x maximum, DSCR 1.47x, fixed-charge coverage 1.39x, current ratio 1.50x. Without an asset sale: sponsor contributes $98,333.34."></figure>
       <p class="cap-line">BOR-09 cure options, served from the saved snapshot. Outlined: the cheapest plan, verified by the exact engine.</p>
@@ -560,7 +604,7 @@ html.js .step-media{display:none}
       <dt>Reporting</dt><dd>Late <span data-k="cp_run">2 quarters</span> running</dd>
       <dt>Questions for the owner</dt><dd data-k="cp_q">1</dd>
      </dl>
-     <a class="tlink" href="/app#callprep-BOR-03">Open BOR-03’s call prep</a>
+     <a class="tlink" href="/app#callprep-BOR-03/2026-Q2">Open BOR-03’s call prep</a>
      <div class="step-media">
       <figure class="shot"><img src="/assets/cap-callprep.webp" srcset="/assets/cap-callprep.webp 620w, /assets/cap-callprep@2x.webp 1240w" sizes="100vw" width="620" height="735" loading="lazy" alt="BOR-03 call prep for Q2 2026, approaching limit: leverage 2.99x within 3.00x, DSCR 1.23x above 1.20x, FCCR dormant and would pass, current ratio 1.60x; one question for the owner: reporting has been late 2 quarters in a row; financials and certificate 12 days late."></figure>
       <p class="cap-line">BOR-03 call prep with Q2 2026 selected; the application opens on the latest quarter. Outlined: the question for the owner.</p>
@@ -600,7 +644,7 @@ html.js .step-media{display:none}
  <div class="wrap">
   <div class="g trust-head">
    <h2 class="h-display" id="trustH">Built for decisions that require evidence.</h2>
-   <p class="intro">Covenant Monitor is a hackathon prototype. These are the design choices that make each of its results checkable.</p>
+   <p class="intro">CovWatch is a hackathon prototype. These are the design choices that make each of its results checkable.</p>
   </div>
   <dl class="ledger">
    <div><dt><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11v17h-11z"/><path d="M9.5 7h5M9.5 11h.01M12 11h.01M14.5 11h.01M9.5 14.5h.01M12 14.5h.01M14.5 14.5h.01"/></svg>Deterministic calculations</dt>
@@ -632,7 +676,7 @@ html.js .step-media{display:none}
 <footer class="foot">
  <div class="wrap foot-in">
   <div>
-   <a class="brand" href="/" aria-label="Covenant Monitor home"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#18263D" stroke="#2B3D59"/><path d="M6 11.5h18" stroke="#C4AE87" stroke-width="1.6" stroke-dasharray="3 2.2"/><path d="M6 21.5l5.2-3.4 4.4 1.6L24 13" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="13" r="2.2" fill="#FFFFFF"/></svg>Covenant Monitor</a>
+   <a class="brand" href="/" aria-label="CovWatch home"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="6" fill="#18263D" stroke="#2B3D59"/><path d="M6 11.5h18" stroke="#C4AE87" stroke-width="1.6" stroke-dasharray="3 2.2"/><path d="M6 21.5l5.2-3.4 4.4 1.6L24 13" stroke="#FFFFFF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="13" r="2.2" fill="#FFFFFF"/></svg>CovWatch</a>
    <p class="sub">Private Credit Intelligence</p>
    <p class="tagline">Clarity in every covenant review.</p>
   </div>
@@ -703,6 +747,8 @@ api('/api/reporting').then(j=>{
 }).catch(()=>{});
 api('/api/statements/saved').then(j=>{
  if(!j||!j.saved)return;const V={};
+ // With a LlamaCloud key on the server, visitors can upload their own statements: say so (the default text is the no-key case).
+ if(j.llama_configured===true&&Number.isInteger(j.max_pages)){const u=$('#stmtUp');if(u)u.textContent=`you can also upload your own statements (up to ${j.max_pages} pages), which LlamaCloud reads and then deletes`;}
  for(const [b,k] of [['BOR-09','st9'],['BOR-01','st1']]){const c=j.saved.find(x=>x.borrower_id===b&&x.period==='2026-Q3')?.citation_summary;if(c){V[k+'_n']=String(c.values);V[k+'_loc']=String(c.location_only);}}put(V);
 }).catch(()=>{});
 api('/api/cure?borrower=BOR-09&period=2026-Q3').then(j=>{
@@ -714,5 +760,12 @@ api('/api/cure?borrower=BOR-07&period=2026-Q3').then(j=>{
 api('/api/callprep?borrower=BOR-03&period=2026-Q2').then(j=>{
  if(!j||!j.header)return;const V={cp_status:j.header.status.label};if(j.questions)V.cp_q=String(j.questions.length);if(j.reporting&&j.reporting.consecutive_late_or_missing!=null)V.cp_run=pl(j.reporting.consecutive_late_or_missing,'quarter');put(V);
 }).catch(()=>{});
+/* demo video: swap the thumbnail for the youtube-nocookie player only when the visitor presses play */
+const VIDEO_ID='X_AlI08GCNU',playBtn=$('#video .video-play');
+if(playBtn)playBtn.addEventListener('click',()=>{const f=document.createElement('iframe');
+ // set before src: the page sends no referrer, and YouTube's player refuses to play without the site's origin
+ f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.setAttribute('allowfullscreen','');
+ f.title='CovWatch hackathon demo video';f.src='https://www.youtube-nocookie.com/embed/'+VIDEO_ID+'?autoplay=1&rel=0';
+ $('#video').replaceChildren(f);f.focus();});
 </script>
 </body></html>

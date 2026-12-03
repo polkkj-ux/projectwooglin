@@ -19,8 +19,9 @@ Never change line endings: data/documents/loan-policy.txt is stored with CRLF an
 character positions depend on it.
 
 ## Docs
-Don't create new documentation files. Feature notes go in a new README.md section, following the
-existing v-numbered pattern.
+Don't create new documentation files. Feature notes go in a new CHANGELOG.md section, following the
+existing v-numbered pattern. README.md stays a one-page overview: update it only when a feature
+or a known limit changes.
 
 ## Environment and deployment
 Claude Code runs in a Docker sandbox; the dev server (127.0.0.1:4180) is reachable only inside the

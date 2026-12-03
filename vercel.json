@@ -4,10 +4,16 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{data/**,public/index.html,public/app.html,public/statements.html,public/fonts/**}",
+      "includeFiles": "{data/**,public/index.html,public/app.html,public/statements.html,public/fonts/**,node_modules/pdfjs-dist/standard_fonts/**,node_modules/pdfjs-dist/wasm/**,node_modules/tesseract.js-core/**,node_modules/@tesseract.js-data/eng/4.0.0_best_int/**}",
       "maxDuration": 30
     }
   },
+  "crons": [
+    {
+      "path": "/api/statements/cleanup",
+      "schedule": "0 6 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/app",
@@ -36,7 +42,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'"
+          "value": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com"
         },
         {
           "key": "X-Content-Type-Options",
