@@ -4,7 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{data/**,public/index.html,public/app.html,public/statements.html,public/pip.html,public/fonts/**,node_modules/pdfjs-dist/standard_fonts/**,node_modules/pdfjs-dist/wasm/**,node_modules/tesseract.js-core/**,node_modules/@tesseract.js-data/eng/4.0.0_best_int/**}",
+      "includeFiles": "{data/**,public/index.html,public/app.html,public/statements.html,public/fonts/**,node_modules/pdfjs-dist/standard_fonts/**,node_modules/pdfjs-dist/wasm/**,node_modules/tesseract.js-core/**,node_modules/@tesseract.js-data/eng/4.0.0_best_int/**}",
       "maxDuration": 30
     }
   },
