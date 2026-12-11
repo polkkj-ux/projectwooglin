@@ -1,0 +1,7 @@
+trader_id,entity_name,desk,markets,capital_committed_usd,start_date,synthetic
+T-01,Hudson Nodal Trading LLC,virtuals,PJM|NYISO,10000000.00,2025-03-03,yes
+T-02,Catskill Power Partners LLC,physical,PJM|NYISO,8000000.00,2025-06-02,yes
+T-03,Allegheny Congestion Capital LLC,FTR/congestion,PJM|MISO,12000000.00,2024-11-04,yes
+T-04,Brandywine Energy Trading LLC,FTR/congestion,PJM|MISO|NYISO,6000000.00,2025-09-01,yes
+T-05,Prairie Grid Markets LLC,virtuals,MISO|ERCOT|PJM,5000000.00,2026-02-02,yes
+T-06,Lone Star Load Trading LLC,physical,ERCOT|CAISO|PJM,9000000.00,2025-01-06,yes

@@ -1,0 +1,7 @@
+trader_id,max_drawdown_pct,daily_loss_limit_usd,max_collateral_use_pct,max_market_concentration_pct,reduced_risk_trigger_pct,synthetic
+T-01,20.00,300000.00,90.00,60.00,10.00,yes
+T-02,20.00,320000.00,85.00,60.00,10.00,yes
+T-03,20.00,360000.00,85.00,60.00,10.00,yes
+T-04,20.00,180000.00,85.00,60.00,10.00,yes
+T-05,20.00,150000.00,85.00,60.00,10.00,yes
+T-06,15.00,270000.00,85.00,60.00,7.50,yes

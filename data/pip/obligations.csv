@@ -1,0 +1,21 @@
+obligation_id,trader_id,authority,obligation,period,due_date,completed_date,evidence,synthetic
+OB-01,T-01,FERC,Electric Quarterly Report (EQR),2026-Q3,2026-10-31,2026-10-28,EQR filing receipt,yes
+OB-02,T-01,PJM,Annual officer certification of risk management,2026,2026-06-30,2026-06-19,Signed certification,yes
+OB-03,T-01,PIP,Monthly P&L and risk report to PIP,2026-11,2026-12-07,2026-12-04,Report received,yes
+OB-04,T-02,FERC,Electric Quarterly Report (EQR),2026-Q3,2026-10-31,2026-10-30,EQR filing receipt,yes
+OB-05,T-02,PIP,Monthly P&L and risk report to PIP,2026-11,2026-12-07,2026-12-07,Report received,yes
+OB-06,T-02,PJM,Annual audited financials / capitalization check,2026,2026-12-31,,,yes
+OB-07,T-03,FERC,Electric Quarterly Report (EQR),2026-Q3,2026-10-31,2026-10-29,EQR filing receipt,yes
+OB-08,T-03,PIP,Monthly P&L and risk report to PIP,2026-11,2026-12-07,2026-12-07,Report received,yes
+OB-09,T-03,MISO,Annual officer certification of risk management,2026,2026-12-18,,,yes
+OB-10,T-04,FERC,Electric Quarterly Report (EQR),2026-Q3,2026-10-31,2026-10-27,EQR filing receipt,yes
+OB-11,T-04,PIP,Monthly P&L and risk report to PIP,2026-11,2026-12-07,2026-12-03,Report received,yes
+OB-12,T-04,PJM,Collateral top-up after a credit call,credit call 2026-12-10,2026-12-14,,,yes
+OB-13,T-04,PJM,Annual officer certification of risk management,2026,2026-06-30,2026-06-24,Signed certification,yes
+OB-14,T-05,FERC,Electric Quarterly Report (EQR),2026-Q3,2026-10-31,2026-10-30,EQR filing receipt,yes
+OB-15,T-05,PIP,Monthly P&L and risk report to PIP,2026-11,2026-12-07,,,yes
+OB-16,T-05,ERCOT,Annual audited financials / capitalization check,2026,2027-01-15,,,yes
+OB-17,T-05,MISO,Annual officer certification of risk management,2026,2026-09-30,2026-09-25,Signed certification,yes
+OB-18,T-06,FERC,Electric Quarterly Report (EQR),2026-Q3,2026-10-31,2026-11-06,EQR filing receipt,yes
+OB-19,T-06,PIP,Monthly P&L and risk report to PIP,2026-11,2026-12-07,2026-12-07,Report received,yes
+OB-20,T-06,ERCOT,Annual officer certification of risk management,2026,2026-09-30,2026-09-30,Signed certification,yes
