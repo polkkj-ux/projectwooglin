@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trader oversight – Power Innovation Partners (prototype)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+/* Tokens and components copied from public/app.html (docs/design-system.md); no new colours, fonts or weights. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-400.woff) format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-500.woff) format('woff')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-600.woff) format('woff')}
+@font-face{font-family:'Newsreader Text';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/newsreader-text-400.woff) format('woff')}
+:root{
+ --nav:#101A2B;--bg:#FAFAF8;--panel:#FFFFFF;--soft:#F3F5F7;--head:#F7F8FA;--hover:#F5F7FA;
+ --ink:#142238;--ink-2:#2D3A4D;--ink-3:#5E6A7C;--slate:#667386;--faint:#98A2B0;
+ --rule:#E4E7EB;--rule-2:#D2D8DF;--grid:#ECEFF2;
+ --blue:#345675;--blue-2:#2A4762;--blue-wash:#EBF1F6;--cite:#E2EBF3;
+ --teal:#18736D;--teal-wash:#E8F2F1;
+ --red:#B64549;--red-wash:#F8ECEC;
+ --amber:#A97729;--amber-ink:#8C6420;--amber-wash:#F7F0E4;
+ --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+ --serif:'Newsreader Text',Charter,'Iowan Old Style',Georgia,serif;
+ --sh-1:0 1px 2px rgba(16,26,43,.04);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink-2);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+.num,.data td{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)}
+.vh{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;border:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-height:60px;padding:10px 40px;background:#fff;border-bottom:1px solid var(--rule)}
+.top b{color:var(--ink);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:var(--soft);border:1px solid var(--rule);font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:6px;border:1px solid var(--rule-2);background:#fff;color:var(--ink);font-size:13.5px;font-weight:500;white-space:nowrap;text-decoration:none;transition:background-color .12s,border-color .12s}
+.btn:hover{background:var(--hover);border-color:var(--slate)}
+.btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.page{width:100%;max-width:1380px;padding:32px 40px 80px}
+.ph{margin-bottom:24px}
+.ph h1{margin:0;font:400 32px/1.15 var(--serif);color:var(--ink);letter-spacing:-.012em}
+.ph .lede{margin:8px 0 0;font-size:15px;color:var(--ink-3);max-width:72ch}
+h2{margin:40px 0 6px;font-size:18px;font-weight:600;color:var(--ink)}
+h2+.muted{margin:0 0 14px;font-size:13.5px}
+.note{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;border:1px solid var(--rule);background:#fff;font-size:13.5px;line-height:1.5;color:var(--ink-2);margin:0 0 28px}
+.note b{color:var(--ink);font-weight:600}
+.note.warn{background:#FCF8F1;border-color:#EADBBF}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 0 12px}
+.kpi{position:relative;padding:18px 24px 20px;border-left:1px solid var(--rule);min-width:0}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi .lab{font-size:13px;font-weight:500;color:var(--ink-3)}
+.kpi .val{margin:10px 0 0;font-weight:500;font-size:36px;line-height:1;letter-spacing:-.025em;color:var(--ink)}
+.tbl{position:relative;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:var(--sh-1);overflow-x:auto}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+.data thead th{padding:11px 16px;background:var(--head);border-bottom:1px solid var(--rule);text-align:left;font-size:12.5px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.data tbody td{padding:14px 16px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.data tbody tr:last-child td{border-bottom:0}
+.data tr.sel{background:var(--blue-wash)}
+.data td.why{min-width:320px;max-width:62ch}
+.data td b{color:var(--ink);font-weight:600}
+.data small{display:block;color:var(--ink-3);font-size:12.5px}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;white-space:nowrap}
+.st svg{flex:none}
+.st-bad{color:var(--red)}.st-ok{color:var(--teal)}.st-warn{color:var(--amber-ink)}.st-na{color:var(--ink-3)}
+.rail{display:block;flex:none;overflow:visible;width:120px}
+.rail .rt{stroke:var(--rule-2);stroke-width:2;stroke-linecap:round}
+.rail .rz{stroke:var(--red);stroke-width:2;stroke-linecap:round;opacity:.35}
+.rail .rl{stroke:var(--ink);stroke-width:1.5}
+.rail .rv{stroke:#fff;stroke-width:2}
+.rail .rv-ok{fill:var(--teal)}.rail .rv-bad{fill:var(--red)}.rail .rv-na{fill:var(--slate)}.rail .rv-warn{fill:var(--amber)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.filters label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink-3)}
+.filters select{height:34px;padding:0 10px;border:1px solid var(--rule-2);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+.foot{margin-top:40px;font-size:12.5px;color:var(--ink-3);max-width:90ch}
+.err{color:var(--red)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:nth-child(4){border-left:0;padding-left:0}}
+@media (max-width:640px){
+ .top{padding:10px 16px}.page{padding:20px 16px 60px}.ph h1{font-size:26px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:14px 12px 16px}.kpi:nth-child(odd){border-left:0;padding-left:0}.kpi:nth-child(4){border-left:1px solid var(--rule);padding-left:12px}
+ .kpi .val{font-size:28px}.data td.why{min-width:240px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div><b>Trader oversight – Power Innovation Partners</b> <span class="muted">(prototype, synthetic data)</span></div>
+ <span class="badge" id="asof">As of …</span>
+</header>
+<main class="page" id="main">
+ <div class="ph">
+  <h1>Who needs a call today</h1>
+  <p class="lede">Six fictional traders, each with limits in its capital agreement and a set of market deadlines. Worst first: breaches, then cannot calculate, then near a limit, then healthy.</p>
+ </div>
+ <div class="note warn" id="note"><span><b>Synthetic data.</b> Limits and deadlines are illustrative. Results are for review.</span></div>
+ <div class="kpis" id="kpis"></div>
+
+ <h2 id="pfH">Portfolio</h2>
+ <p class="muted">One sentence per trader says why. Investigate opens the limits below.</p>
+ <div class="tbl"><table class="data" aria-labelledby="pfH"><thead><tr><th>Trader</th><th>Status</th><th>Why</th><th><span class="vh">Action</span></th></tr></thead><tbody id="pf"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table></div>
+
+ <h2 id="ddH">Trader drill-down</h2>
+ <p class="muted" id="ddSub">Choose Investigate on a trader.</p>
+ <div class="tbl" id="ddWrap" hidden><table class="data" aria-labelledby="ddH"><thead><tr><th>Limit</th><th>Status</th><th>Value</th><th>Limit</th><th>Position against the limit</th><th>Headroom or shortfall</th></tr></thead><tbody id="dd"></tbody></table></div>
+
+ <h2 id="obH">Compliance calendar</h2>
+ <p class="muted">Every obligation across all trading entities, worst first. Due soon means within 14 days of the as-of date.</p>
+ <div class="filters">
+  <label>Trader <select id="fT"><option value="">All traders</option></select></label>
+  <label>Authority <select id="fA"><option value="">All authorities</option></select></label>
+ </div>
+ <div class="tbl"><table class="data" aria-labelledby="obH"><thead><tr><th>Trader</th><th>Authority</th><th>Obligation</th><th>Period</th><th>Due</th><th>Status</th><th>Detail</th></tr></thead><tbody id="ob"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody></table></div>
+
+ <p class="foot" id="foot">Everything on this page is synthetic. Limits and deadlines are illustrative, not checked against current ISO or FERC rules. Results are for review, not a finding of default. Every figure is calculated on the server; this page only displays it.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{}))if(v!=null)e.setAttribute(k,v);for(const k of kids.flat())if(k!=null)e.append(k instanceof Node?k:document.createTextNode(String(k)));return e;}
+const NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+const ST={breach:['st-bad','Breach'],cannot_calculate:['st-na','Cannot calculate'],near:['st-warn','Near limit'],pass:['st-ok','Within limits'],
+ missing:['st-bad','Missing'],late:['st-bad','Late'],invalid:['st-na','Invalid date'],due_soon:['st-warn','Due soon'],not_yet_due:['st-na','Not yet due'],done:['st-ok','Done']};
+function st(s,label){const [c,l]=ST[s]||['st-na',s];const g=sv('svg',{width:8,height:8,viewBox:'0 0 8 8','aria-hidden':'true'});g.append(sv('circle',{cx:4,cy:4,r:4,fill:'currentColor'}));return h('span',{class:'st '+c},g,label||l);}
+// Limit rail (same component as /app): grey track, red zone past the limit, tick at the limit, dot at the value.
+function rail(l){
+ const w=120;if(l.limit==null)return h('span',{class:'muted'},'—');
+ const hi=Math.max(l.limit,l.value||0)*1.25||1,X=t=>5+Math.max(0,Math.min(1,t/hi))*(w-10),xl=X(l.limit);
+ const g=sv('svg',{class:'rail',width:w,height:16,viewBox:`0 0 ${w} 16`,role:'img','aria-label':`${l.label}: ${l.value_text} against ${l.limit_text}`});
+ g.append(sv('line',{class:'rt',x1:5,x2:w-5,y1:8,y2:8}));g.append(sv('line',{class:'rz',x1:xl,x2:w-5,y1:8,y2:8}));g.append(sv('line',{class:'rl',x1:xl,x2:xl,y1:2,y2:14}));
+ if(l.value!=null)g.append(sv('circle',{class:'rv '+(l.status==='breach'?'rv-bad':l.status==='pass'?'rv-ok':l.status==='near'?'rv-warn':'rv-na'),cx:X(l.value),cy:8,r:4.5}));
+ return g;
+}
+async function get(u){const r=await fetch(u,{headers:{Accept:'application/json'}});const j=await r.json();if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j;}
+let current=null;
+async function investigate(id){
+ current=id;for(const tr of $('pf').children)tr.classList.toggle('sel',tr.dataset.id===id);
+ for(const b of $('pf').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===id));
+ try{const d=await get('/api/pip/trader?id='+encodeURIComponent(id));const t=d.trader;
+  $('ddSub').replaceChildren(h('b',null,`${t.trader_id} ${t.entity_name}`),` · ${t.desk} · ${t.markets.join(', ')} · last report ${t.last_report||'none'}. `,t.reason);
+  $('dd').replaceChildren(...t.limits.map(l=>h('tr',null,
+   h('td',null,h('b',null,l.label),l.detail?h('small',null,l.detail):null),
+   h('td',null,st(l.status)),h('td',{class:'num'},l.value_text),h('td',{class:'num'},l.limit_text),h('td',null,rail(l)),
+   h('td',{class:'num'},l.shortfall_usd?h('b',{class:'st-bad'},l.headroom_text):l.headroom_text))));
+  $('ddWrap').hidden=false;
+ }catch(e){$('ddSub').replaceChildren(h('span',{class:'err'},'Could not load this trader: '+e.message));}
+}
+let OB=null;
+function renderOb(){
+ if(!OB)return;const t=$('fT').value,a=$('fA').value;
+ const rows=OB.obligations.filter(o=>(!t||o.trader_id===t)&&(!a||o.authority===a));
+ $('ob').replaceChildren(...(rows.length?rows.map(o=>h('tr',null,h('td',null,o.trader_id),h('td',null,o.authority),h('td',null,o.obligation),h('td',null,o.period),
+  h('td',{class:'num'},o.due_date),h('td',null,st(o.status,o.status==='late'?`Late ${o.days_late}d`:o.status==='missing'?`Missing ${o.days_overdue}d`:null)),h('td',null,o.detail))):[h('tr',null,h('td',{colspan:7,class:'muted'},'No obligations match these filters.'))]));
+}
+(async()=>{
+ try{
+  const [p,o]=await Promise.all([get('/api/pip/portfolio'),get('/api/pip/obligations')]);
+  $('asof').textContent='As of '+p.as_of+' (fixed data date)';
+  $('note').replaceChildren(h('span',null,h('b',null,'Synthetic data. '),p.note));
+  const k=(lab,val)=>h('div',{class:'kpi'},h('div',{class:'lab'},lab),h('div',{class:'val num'},val));
+  $('kpis').replaceChildren(k('Breach',p.counts.breach),k('Cannot calculate',p.counts.cannot_calculate),k('Near a limit',p.counts.near),k('Within limits',p.counts.pass),k('Obligations late or missing',p.obligations_late_or_missing));
+  $('pf').replaceChildren(...p.traders.map(t=>{const tr=h('tr',{'data-id':t.trader_id},
+   h('td',null,h('b',null,t.trader_id),h('small',null,t.entity_name),h('small',null,t.desk+' · '+t.markets.join(', '))),
+   h('td',null,st(t.status)),h('td',{class:'why'},t.reason),
+   h('td',null,h('button',{class:'btn',type:'button','data-id':t.trader_id,'aria-pressed':'false'},'Investigate')));
+   tr.querySelector('button').addEventListener('click',()=>investigate(t.trader_id));return tr;}));
+  OB=o;
+  for(const t of o.traders)$('fT').append(h('option',{value:t.trader_id},`${t.trader_id} ${t.entity_name}`));
+  for(const a of [...new Set(o.obligations.map(x=>x.authority))].sort())$('fA').append(h('option',{value:a},a));
+  $('fT').addEventListener('change',renderOb);$('fA').addEventListener('change',renderOb);
+  renderOb();
+  investigate(p.traders[0].trader_id);
+ }catch(e){$('pf').replaceChildren(h('tr',null,h('td',{colspan:4,class:'err'},'Could not load the portfolio: '+e.message)));}
+})();
+</script>
+</body>
+</html>
