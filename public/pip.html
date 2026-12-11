@@ -78,6 +78,39 @@ table.data{width:100%;border-collapse:collapse;font-size:14px}
 .filters select{height:34px;padding:0 10px;border:1px solid var(--rule-2);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
 .foot{margin-top:40px;font-size:12.5px;color:var(--ink-3);max-width:90ch}
 .err{color:var(--red)}
+.rv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0}
+.rv-bar p{margin:0;font-size:13.5px;color:var(--ink-3)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-2);border-color:var(--blue-2)}
+.rv{margin:18px 0 0;padding:24px 28px;background:#fff;border:1px solid var(--rule);border-radius:8px;box-shadow:var(--sh-1)}
+.rv-head{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--rule)}
+.rv h1{margin:0;font:400 24px/1.2 var(--serif);color:var(--ink)}
+.rv .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px;color:var(--ink-3)}
+.rv .meta b{color:var(--ink);font-weight:500}
+.rv-cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.rv-sec{margin:0 0 16px}
+.rv-sec h2{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink)}
+.rv-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.rv-tbl th,.rv-tbl td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.rv-tbl th{font-weight:500;color:var(--ink-3);font-size:12px}
+.rv-tbl .r{text-align:right}
+.rv-q{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}
+.rv-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-3)}
+@media (max-width:900px){.rv-cols{grid-template-columns:minmax(0,1fr)}.rv{padding:18px 16px}.rv-scroll{overflow-x:auto}}
+@page review{size:letter;margin:.4in}
+@media print{
+ body.rv-print{background:#fff}
+ body.rv-print .top,body.rv-print .page>*:not(#review),body.rv-print .rv-bar{display:none!important}
+ body.rv-print .page{max-width:none;padding:0}
+ body.rv-print .rv{page:review;margin:0;padding:0;border:0;box-shadow:none;font-size:8.6pt;line-height:1.3}
+ body.rv-print .rv *{color:#000!important;background:transparent!important}
+ body.rv-print .rv h1{font-size:15pt}
+ body.rv-print .rv-cols{grid-template-columns:1.4fr 1fr;gap:12pt}
+ body.rv-print .rv-sec{margin:0 0 7pt;break-inside:avoid}
+ body.rv-print .rv-tbl{font-size:7.8pt}
+ body.rv-print .rv-tbl th,body.rv-print .rv-tbl td{padding:1.5pt 3pt;border-color:#999}
+ body.rv-print .rv-q{font-size:8.4pt;gap:3pt}
+ body.rv-print .rv-foot{font-size:6.8pt;border-color:#000}
+}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:nth-child(4){border-left:0;padding-left:0}}
 @media (max-width:640px){
  .top{padding:10px 16px}.page{padding:20px 16px 60px}.ph h1{font-size:26px}
@@ -106,6 +139,8 @@ table.data{width:100%;border-collapse:collapse;font-size:14px}
  <h2 id="ddH">Trader drill-down</h2>
  <p class="muted" id="ddSub">Choose Investigate on a trader.</p>
  <div class="tbl" id="ddWrap" hidden><table class="data" aria-labelledby="ddH"><thead><tr><th>Limit</th><th>Status</th><th>Value</th><th>Limit</th><th>Position against the limit</th><th>Headroom or shortfall</th></tr></thead><tbody id="dd"></tbody></table></div>
+ <div class="rv-bar" id="rvBar" hidden><button class="btn" type="button" id="rvBtn">Monthly review</button><p>One printable page for the monthly check-in, with up to six questions to ask, most serious first.</p></div>
+ <section class="rv" id="review" aria-label="Monthly trader review" hidden></section>
 
  <h2 id="obH">Compliance calendar</h2>
  <p class="muted">Every obligation across all trading entities, worst first. Due soon means within 14 days of the as-of date.</p>
@@ -145,8 +180,31 @@ async function investigate(id){
    h('td',null,h('b',null,l.label),l.detail?h('small',null,l.detail):null),
    h('td',null,st(l.status)),h('td',{class:'num'},l.value_text),h('td',{class:'num'},l.limit_text),h('td',null,rail(l)),
    h('td',{class:'num'},l.shortfall_usd?h('b',{class:'st-bad'},l.headroom_text):l.headroom_text))));
-  $('ddWrap').hidden=false;
+  $('ddWrap').hidden=false;$('rvBar').hidden=false;$('review').hidden=true;document.body.classList.remove('rv-print');
  }catch(e){$('ddSub').replaceChildren(h('span',{class:'err'},'Could not load this trader: '+e.message));}
+}
+// Monthly trader review: display only; every figure and question comes from /api/pip/review.
+async function review(){
+ const box=$('review');box.hidden=false;box.replaceChildren(h('p',{class:'muted'},'Preparing the review…'));
+ try{const r=await get('/api/pip/review?id='+encodeURIComponent(current));
+  const tbl=(head,rows)=>h('div',{class:'rv-scroll'},h('table',{class:'rv-tbl'},h('thead',null,h('tr',null,...head.map(([t,c])=>h('th',{class:c||null},t)))),h('tbody',null,...rows)));
+  box.replaceChildren(
+   h('div',{class:'rv-head'},h('h1',null,r.title),h('div',{class:'meta'},h('span',null,'As of ',h('b',null,r.as_of)),h('span',null,'Desk ',h('b',null,r.trader.desk)),h('span',null,'Markets ',h('b',null,r.trader.markets.join(', '))),h('span',null,'Capital committed ',h('b',null,r.trader.capital_committed_text)),h('span',null,'Last report ',h('b',null,r.trader.last_report||'none'))),
+    h('p',{style:'margin:10px 0 0'},st(r.status),' ',r.reason)),
+   h('div',{class:'rv-cols'},
+    h('div',null,
+     h('div',{class:'rv-sec'},h('h2',null,'Scorecard'),tbl([['Limit'],['Status'],['Value'],['Limit'],['Headroom or shortfall']],r.scorecard.map(l=>h('tr',null,h('td',null,l.label),h('td',null,st(l.status)),h('td',null,l.value_text),h('td',null,l.limit_text),h('td',null,l.headroom_text))))),
+     h('div',{class:'rv-sec'},h('h2',null,'Trend (reported trading days)'),tbl([['Date'],['Equity','r'],['Daily P&L','r']],r.trend.map(x=>h('tr',null,h('td',null,x.date),h('td',{class:'r'},x.equity_text),h('td',{class:'r'},x.pnl_text)))))),
+    h('div',null,
+     h('div',{class:'rv-sec'},h('h2',null,'Questions to ask'),h('ol',{class:'rv-q'},...r.questions.map(q=>h('li',null,q.text))),r.questions_omitted?h('p',{class:'muted'},`${r.questions_omitted} lower-priority question${r.questions_omitted===1?'':'s'} not shown.`):null),
+     h('div',{class:'rv-sec'},h('h2',null,'Collateral'),h('p',{style:'margin:0;font-size:13px'},st(r.collateral.status),' ',r.collateral.use?`${r.collateral.use} of ${r.collateral.limit}: ${r.collateral.text}. ${r.collateral.detail}`:r.collateral.text)),
+     h('div',{class:'rv-sec'},h('h2',null,'Obligations'),tbl([['Obligation'],['Due'],['Status']],r.obligations.map(o=>h('tr',null,h('td',null,`${o.authority} · ${o.obligation} (${o.period})`),h('td',null,o.due_date),h('td',null,st(o.status)))))))),
+   h('p',{class:'rv-foot'},r.footer+' '+r.rules.question_order));
+  document.body.classList.add('rv-print');
+  box.prepend(h('div',{class:'rv-bar',style:'margin:0 0 14px'},h('button',{class:'btn btn-primary',type:'button',id:'rvPrint'},'Print / save as PDF'),h('p',null,'Prints this review only, on one US-letter page.')));
+  $('rvPrint').addEventListener('click',()=>window.print());
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ }catch(e){box.replaceChildren(h('p',{class:'err'},'Could not build the review: '+e.message));}
 }
 let OB=null;
 function renderOb(){
@@ -170,6 +228,7 @@ function renderOb(){
   OB=o;
   for(const t of o.traders)$('fT').append(h('option',{value:t.trader_id},`${t.trader_id} ${t.entity_name}`));
   for(const a of [...new Set(o.obligations.map(x=>x.authority))].sort())$('fA').append(h('option',{value:a},a));
+  $('rvBtn').addEventListener('click',review);
   $('fT').addEventListener('change',renderOb);$('fA').addEventListener('change',renderOb);
   renderOb();
   investigate(p.traders[0].trader_id);
